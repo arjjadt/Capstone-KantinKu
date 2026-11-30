@@ -203,13 +203,7 @@ function renderMenuCard(menu, stall) {
             </div>
           ` : ''}
         </div>
-        <!-- Notes -->
-        <input type="text" placeholder="Catatan..." maxlength="100"
-          class="w-full px-2.5 py-1.5 text-xs border border-surface-container-highest rounded-lg bg-surface focus:ring-1 focus:ring-primary mb-2"
-          id="notes-${menu.id}" value="${inCart ? inCart.notes : ''}"
-          onchange="handleUpdateNotes('${menu.id}', this.value)"
-          ${!canBuy ? 'disabled' : ''}/>
-          <!-- Add / Qty Controls -->
+        <!-- Add / Qty Controls -->
           <div class="cart-controls-container" 
                data-menu-id="${menu.id}" 
                data-stall-id="${stall.id}" 
@@ -237,11 +231,8 @@ function renderMenuCard(menu, stall) {
 
 // ── Cart Handlers ──────────────────────────────
 function handleAddToCart(menuItemId, stallId, stallName, name, price, photoUrl) {
-  const notesEl = document.getElementById(`notes-${menuItemId}`);
-  const notes = notesEl ? notesEl.value : '';
-
   addToCart({
-    menuItemId, stallId, stallName, name, price: parseFloat(price), quantity: 1, notes, photoUrl
+    menuItemId, stallId, stallName, name, price: parseFloat(price), quantity: 1, notes: '', photoUrl
   });
 
   showToast(`${name} ditambahkan ke keranjang`, 'success');
@@ -362,7 +353,10 @@ function openCheckoutModal() {
                   <span class="text-xs font-bold w-4 text-center">${item.quantity}</span>
                   <button onclick="handleUpdateQty('${item.menuItemId}', 1, '${item.stallId}', '${item.stallName.replace(/'/g,"\\'")}', '${item.name.replace(/'/g,"\\'")}', ${item.price}, '${item.photoUrl}')" class="w-6 h-6 rounded bg-surface-container flex items-center justify-center hover:bg-tertiary-container transition"><span class="material-symbols-outlined text-[14px]">add</span></button>
                 </div>
-              ${item.notes ? `<p class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-1 inline-block"><span class="font-medium">📝</span> ${item.notes}</p>` : ''}
+              <input type="text" placeholder="Catatan (opsional)..." maxlength="100"
+                class="w-full mt-1.5 px-2.5 py-1.5 text-[11px] border border-surface-container-highest rounded-lg bg-surface focus:ring-1 focus:ring-primary"
+                value="${item.notes || ''}"
+                onchange="handleUpdateNotes('${item.menuItemId}', this.value)"/>
             </div>
             <div class="flex flex-col items-end justify-between">
               <button onclick="removeFromCart('${item.menuItemId}');openCheckoutModal();updateCartUI();"

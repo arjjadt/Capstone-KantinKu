@@ -42,7 +42,7 @@ const checkout = async (req, res, next) => {
 
       for (const item of stallItems) {
         const [menus] = await connection.query('SELECT name, price FROM MENU_ITEMS WHERE id = ?', [item.menu_item_id]);
-        if (menus.length === 0) throw new Error(`Menu item \${item.menu_item_id} not found`);
+        if (menus.length === 0) throw new Error(`Menu item ${item.menu_item_id} not found`);
         
         const menu = menus[0];
         const itemTotal = parseFloat(menu.price) * item.quantity;
@@ -93,7 +93,7 @@ const checkout = async (req, res, next) => {
            name: i[3], qty: i[5], notes: i[6]
         }));
 
-        io.to(`stall_\${stallId}`).emit('seller:new_order', {
+        io.to(`stall_${stallId}`).emit('seller:new_order', {
           splitId, queueNumber, diningOption, items: splitItems
         });
       }
@@ -135,7 +135,7 @@ const getOrderById = async (req, res, next) => {
        (SELECT COUNT(id) FROM RATINGS r WHERE r.order_split_id = os.id) as is_rated
        FROM ORDER_SPLITS os 
        JOIN STALLS s ON os.stall_id = s.id 
-       WHERE os.order_id = ?`, 
+       WHERE os.order_id = ? AND os.buyer_hidden = 0`, 
       [id]
     );
 
@@ -161,7 +161,7 @@ const getOrderSplitById = async (req, res, next) => {
        FROM ORDER_SPLITS os 
        JOIN STALLS s ON os.stall_id = s.id 
        JOIN ORDERS o ON os.order_id = o.id
-       WHERE os.id = ? AND o.buyer_user_id = ?`, 
+       WHERE os.id = ? AND o.buyer_user_id = ? AND os.buyer_hidden = 0`, 
       [splitId, req.user.id]
     );
 
@@ -177,9 +177,33 @@ const getOrderSplitById = async (req, res, next) => {
   }
 };
 
+const deleteHistory = async (req, res, next) => {
+  try {
+    const { splitIds } = req.body;
+    if (!Array.isArray(splitIds) || splitIds.length === 0) {
+      return apiResponse.error(res, 'No orders selected', 400);
+    }
+
+    // Only completed/cancelled splits belonging to this buyer can be hidden
+    const [result] = await db.query(
+      `UPDATE ORDER_SPLITS os
+       JOIN ORDERS o ON os.order_id = o.id
+       SET os.buyer_hidden = 1
+       WHERE os.id IN (?) AND o.buyer_user_id = ?
+         AND os.status IN ('completed', 'cancelled') AND os.buyer_hidden = 0`,
+      [splitIds, req.user.id]
+    );
+
+    apiResponse.success(res, 'Order history removed', { deleted: result.affectedRows });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   checkout,
   getMyOrders,
   getOrderById,
-  getOrderSplitById
+  getOrderSplitById,
+  deleteHistory
 };

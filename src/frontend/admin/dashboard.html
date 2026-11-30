@@ -59,8 +59,20 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
       <div id="tab-umkm-apps" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Pengajuan UMKM</h2><div id="umkm-apps-list" class="space-y-4"></div></div>
       <div id="tab-stall-apps" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Pengajuan Warung</h2><div id="stall-apps-list" class="space-y-4"></div></div>
       <div id="tab-users" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Manajemen Pengguna</h2><div id="users-list"></div></div>
-      <div id="tab-umkm-mgmt" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Kelola UMKM</h2><div id="umkm-mgmt-list" class="space-y-3"></div></div>
-      <div id="tab-stall-mgmt" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Kelola Warung</h2><div id="stall-mgmt-list" class="space-y-3"></div></div>
+      <div id="tab-umkm-mgmt" class="admin-content hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-on-surface">Kelola UMKM</h2>
+          <button onclick="openCreateUmkmModal()" class="flex items-center gap-1.5 bg-primary text-on-primary text-sm font-semibold px-4 py-2 rounded-xl hover:bg-on-primary-container transition"><span class="material-symbols-outlined text-[18px]">add</span>Tambah UMKM</button>
+        </div>
+        <div id="umkm-mgmt-list" class="space-y-3"></div>
+      </div>
+      <div id="tab-stall-mgmt" class="admin-content hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-on-surface">Kelola Warung</h2>
+          <button onclick="openCreateSellerModal()" class="flex items-center gap-1.5 bg-primary text-on-primary text-sm font-semibold px-4 py-2 rounded-xl hover:bg-on-primary-container transition"><span class="material-symbols-outlined text-[18px]">person_add</span>Tambah Seller</button>
+        </div>
+        <div id="stall-mgmt-list" class="space-y-3"></div>
+      </div>
     </main>
   </div>
 </div>
@@ -115,6 +127,116 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         <input id="edit-umkm-photo" type="file" accept="image/*" class="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium file:cursor-pointer"/>
       </div>
       <button type="submit" id="edit-umkm-save-btn" class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- Create UMKM Modal -->
+<div id="create-umkm-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+      <h3 class="font-bold text-on-surface">Tambah UMKM</h3>
+      <button onclick="closeCreateUmkmModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="create-umkm-form" onsubmit="submitCreateUmkm(event)" class="px-6 py-5 space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Nama UMKM *</label>
+        <input id="create-umkm-name" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Deskripsi</label>
+        <textarea id="create-umkm-desc" rows="2" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary resize-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Kota/Wilayah *</label>
+        <input id="create-umkm-city" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Alamat Lengkap *</label>
+        <textarea id="create-umkm-addr" rows="2" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary resize-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Foto/Banner</label>
+        <input id="create-umkm-photo" type="file" accept="image/*" class="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium file:cursor-pointer"/>
+      </div>
+      <button type="submit" id="create-umkm-save-btn" class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">Simpan UMKM</button>
+    </form>
+  </div>
+</div>
+
+<!-- Create Seller Modal -->
+<div id="create-seller-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+      <h3 class="font-bold text-on-surface">Tambah Seller & Warung</h3>
+      <button onclick="closeCreateSellerModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="create-seller-form" onsubmit="submitCreateSeller(event)" class="px-6 py-5 space-y-4">
+      <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">Akun Seller</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Username *</label>
+          <input id="cs-username" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Nama Lengkap *</label>
+          <input id="cs-fullname" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Email *</label>
+          <input id="cs-email" type="email" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Password *</label>
+          <input id="cs-password" type="password" required minlength="6" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">No. HP</label>
+        <input id="cs-phone" type="tel" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+      </div>
+
+      <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wide pt-2">Data Warung</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Nama Warung *</label>
+          <input id="cs-stall-name" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">WhatsApp *</label>
+          <input id="cs-wa" type="tel" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Deskripsi Warung</label>
+        <textarea id="cs-desc" rows="2" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary resize-none"></textarea>
+      </div>
+
+      <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wide pt-2">UMKM</p>
+      <div>
+        <label class="block text-xs font-medium text-on-surface mb-1">Pilih UMKM yang sudah ada</label>
+        <select id="cs-umkm-id" onchange="toggleNewUmkmFields()" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary">
+          <option value="">— Buat UMKM baru —</option>
+        </select>
+      </div>
+      <div id="cs-new-umkm-fields" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Nama UMKM *</label>
+          <input id="cs-umkm-name" type="text" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Kota/Wilayah *</label>
+          <input id="cs-umkm-city" type="text" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-on-surface mb-1">Alamat Lengkap *</label>
+          <textarea id="cs-umkm-addr" rows="2" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary resize-none"></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="create-seller-save-btn" class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">Buat Seller</button>
     </form>
   </div>
 </div>

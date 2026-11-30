@@ -8,6 +8,7 @@ router.use(authenticate, authorize('seller'));
 
 router.get('/', queueController.getActiveQueue);
 router.get('/history', queueController.getHistoryQueue);
+router.delete('/history', queueController.deleteHistory);
 router.get('/:splitId', queueController.getQueueDetail);
 router.patch('/:splitId/status', queueController.updateStatus);
 router.post('/:splitId/verify', queueController.verifyCode);

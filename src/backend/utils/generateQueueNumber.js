@@ -1,23 +1,24 @@
 const db = require('../config/database');
 
 const generateQueueNumber = async (stallId, connection) => {
-  const today = new Date().toISOString().split('T')[0];
-  
-  // Use the provided connection (which is in a transaction) and lock the rows
-  // Or simply get the max queue number for today
+  // Use the database date for both the count and the prefix so they never disagree
+  // (JS UTC date can differ from the DB session date across the midnight boundary).
   const query = connection || db;
+
+  // Lock the stall row so concurrent checkouts for the same stall run one at a time.
+  // Without this, two transactions can both read the same COUNT (the new row is not
+  // visible yet) and pick the same queue number, colliding on the unique key.
+  await query.query('SELECT id FROM STALLS WHERE id = ? FOR UPDATE', [stallId]);
+
   const [rows] = await query.query(
-    `SELECT COUNT(*) as count FROM ORDER_SPLITS 
-     WHERE stall_id = ? AND DATE(created_at) = ? FOR UPDATE`,
-    [stallId, today]
+    `SELECT COUNT(*) as count, DATE_FORMAT(CURDATE(), '%y%m%d') as dateStr
+     FROM ORDER_SPLITS 
+     WHERE stall_id = ? AND DATE(created_at) = CURDATE()`,
+    [stallId]
   );
-  
+
   const count = rows[0].count + 1;
-  // Make the queue number unique per day by appending date if necessary, or just rely on sequence.
-  // Actually, wait, to fix the UNIQUE constraint without altering DB, we can prepend the date.
-  // e.g., STL-260725-001
-  const dateStr = today.replace(/-/g, '').slice(2); // e.g. 260725
-  return `STL-${dateStr}-${count.toString().padStart(3, '0')}`;
+  return `STL-${rows[0].dateStr}-${count.toString().padStart(3, '0')}`;
 };
 
 module.exports = generateQueueNumber;

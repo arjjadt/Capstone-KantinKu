@@ -113,7 +113,7 @@ async function seed() {
           [menu.id, stallId, menu.name, menu.price, menu.availability, menu.category]
         );
       }
-      console.log(`Added \${menus.length} menu items to Warung Babeh`);
+      console.log(`Added ${menus.length} menu items to Warung Babeh`);
     } else {
       // update menu ids
       const [dbMenus] = await connection.execute('SELECT id FROM MENU_ITEMS WHERE stall_id = ?', [stallId]);

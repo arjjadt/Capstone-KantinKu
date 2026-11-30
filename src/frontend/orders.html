@@ -42,6 +42,18 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <main class="max-w-3xl mx-auto px-4 py-4">
+  <div id="history-toolbar" class="hidden mb-3 flex items-center justify-between bg-surface rounded-xl border border-surface-container-high px-4 py-2.5">
+    <label class="flex items-center gap-2 text-sm font-medium text-on-surface cursor-pointer">
+      <input type="checkbox" id="select-all-history" onchange="toggleSelectAllHistory(this.checked)"
+        class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
+      Pilih semua
+    </label>
+    <button id="delete-selected-btn" onclick="deleteSelectedHistory()" disabled
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-error bg-error/10 hover:bg-error/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
+      <span class="material-symbols-outlined text-[18px]">delete</span>
+      Hapus terpilih
+    </button>
+  </div>
   <div id="orders-container" class="space-y-4"></div>
   <div id="orders-empty" class="hidden text-center py-16">
     <span class="material-symbols-outlined text-5xl text-outline-variant mb-3">receipt_long</span>
@@ -92,7 +104,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   </div>
 </nav>
 
-<script src="http://localhost:5000/socket.io/socket.io.js"></script>
+<script src="/socket.io/socket.io.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/order.js"></script>

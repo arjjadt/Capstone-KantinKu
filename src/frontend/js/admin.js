@@ -353,3 +353,114 @@ async function loadStallMgmt() {
 async function deleteStall(id) {
   try { await fetchApi(`/admin/stalls/${id}`, { method: 'DELETE' }); showToast('Warung dihapus', 'success'); loadStallMgmt(); } catch (e) { showToast('Gagal menghapus', 'error'); }
 }
+
+// ── Create UMKM ────────────────────────────────
+function openCreateUmkmModal() {
+  document.getElementById('create-umkm-form').reset();
+  document.getElementById('create-umkm-modal').classList.remove('hidden');
+}
+
+function closeCreateUmkmModal() {
+  document.getElementById('create-umkm-modal').classList.add('hidden');
+}
+
+async function submitCreateUmkm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('create-umkm-save-btn');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+  try {
+    const formData = new FormData();
+    formData.append('name', document.getElementById('create-umkm-name').value);
+    formData.append('description', document.getElementById('create-umkm-desc').value);
+    formData.append('city_region', document.getElementById('create-umkm-city').value);
+    formData.append('full_address', document.getElementById('create-umkm-addr').value);
+    const photo = document.getElementById('create-umkm-photo').files[0];
+    if (photo) formData.append('photo', photo);
+
+    await fetchApi('/admin/umkm', { method: 'POST', body: formData });
+    showToast('UMKM berhasil dibuat', 'success');
+    closeCreateUmkmModal();
+    loadUmkmMgmt();
+  } catch (error) {
+    showToast(error.message || 'Gagal membuat UMKM', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan UMKM';
+  }
+}
+
+// ── Create Seller ──────────────────────────────
+async function openCreateSellerModal() {
+  document.getElementById('create-seller-form').reset();
+  const select = document.getElementById('cs-umkm-id');
+  select.innerHTML = '<option value="">— Buat UMKM baru —</option>';
+
+  try {
+    const res = await fetchApi('/admin/umkm');
+    (res.data || []).forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.id;
+      opt.textContent = `${u.name} · ${u.city_region}`;
+      select.appendChild(opt);
+    });
+  } catch (e) {
+    // Keep the "new UMKM" option if the list fails.
+  }
+
+  toggleNewUmkmFields();
+  document.getElementById('create-seller-modal').classList.remove('hidden');
+}
+
+function closeCreateSellerModal() {
+  document.getElementById('create-seller-modal').classList.add('hidden');
+}
+
+function toggleNewUmkmFields() {
+  const useExisting = !!document.getElementById('cs-umkm-id').value;
+  const fields = document.getElementById('cs-new-umkm-fields');
+  fields.classList.toggle('hidden', useExisting);
+  ['cs-umkm-name', 'cs-umkm-city', 'cs-umkm-addr'].forEach(id => {
+    document.getElementById(id).required = !useExisting;
+  });
+}
+
+async function submitCreateSeller(e) {
+  e.preventDefault();
+  const btn = document.getElementById('create-seller-save-btn');
+  btn.disabled = true; btn.textContent = 'Membuat...';
+
+  try {
+    const payload = {
+      username: document.getElementById('cs-username').value,
+      full_name: document.getElementById('cs-fullname').value,
+      email: document.getElementById('cs-email').value,
+      password: document.getElementById('cs-password').value,
+      phone_number: document.getElementById('cs-phone').value || null,
+      stall_name: document.getElementById('cs-stall-name').value,
+      whatsapp_number: document.getElementById('cs-wa').value,
+      description: document.getElementById('cs-desc').value || null,
+      umkm_location_id: document.getElementById('cs-umkm-id').value || null
+    };
+
+    if (!payload.umkm_location_id) {
+      payload.umkm_name = document.getElementById('cs-umkm-name').value;
+      payload.umkm_city_region = document.getElementById('cs-umkm-city').value;
+      payload.umkm_full_address = document.getElementById('cs-umkm-addr').value;
+    }
+
+    const res = await fetchApi('/admin/sellers', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+
+    showToast('Seller & warung berhasil dibuat', 'success');
+    closeCreateSellerModal();
+    loadStallMgmt();
+    if (payload.umkm_location_id === null) loadUmkmMgmt();
+    console.log('Created seller:', res.data);
+  } catch (error) {
+    showToast(error.message || 'Gagal membuat seller', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Buat Seller';
+  }
+}

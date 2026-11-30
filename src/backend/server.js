@@ -7,6 +7,7 @@ require('dotenv').config();
 
 const socketConfig = require('./config/socket');
 const errorHandler = require('./middleware/errorHandler');
+const { expireReadyOrders } = require('./utils/expireReadyOrders');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -69,3 +70,11 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
+// Sweep expired verification codes every minute so the seller queue stays clean
+// even when nobody is polling.
+const runExpirySweep = () => {
+  expireReadyOrders().catch(err => console.error('Expiry sweep failed:', err));
+};
+runExpirySweep();
+setInterval(runExpirySweep, 60 * 1000);

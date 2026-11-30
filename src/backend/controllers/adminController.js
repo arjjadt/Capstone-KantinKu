@@ -1,5 +1,7 @@
 const db = require('../config/database');
 const apiResponse = require('../utils/apiResponse');
+const bcrypt = require('bcryptjs');
+const { v4: uuidv4 } = require('uuid');
 
 const getStats = async (req, res, next) => {
   try {
@@ -303,10 +305,110 @@ const getMetrics = async (req, res, next) => {
   }
 };
 
+// Admin creates a UMKM record directly (already approved, no application flow).
+const createUmkm = async (req, res, next) => {
+  try {
+    const { name, description, city_region, full_address } = req.body;
+
+    if (!name || !city_region || !full_address) {
+      return apiResponse.error(res, 'name, city_region, and full_address are required', 400);
+    }
+
+    const photo_url = req.file ? `/uploads/umkm/${req.file.filename}` : (req.body.photo_url || null);
+    const id = uuidv4();
+
+    await db.query(
+      `INSERT INTO UMKM_LOCATIONS
+       (id, name, description, city_region, full_address, photo_url, status, approved_by, approved_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'approved', ?, NOW())`,
+      [id, name, description || null, city_region, full_address, photo_url, req.user.id]
+    );
+
+    apiResponse.success(res, 'UMKM created', { id }, 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin creates a seller account plus its stall in one transaction. The stall is
+// linked to an existing UMKM or to a new UMKM created inline.
+const createSeller = async (req, res, next) => {
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const {
+      username, full_name, email, password, phone_number,
+      stall_name, whatsapp_number, description,
+      umkm_location_id,
+      umkm_name, umkm_city_region, umkm_full_address, umkm_description
+    } = req.body;
+
+    if (!username || !full_name || !email || !password || !stall_name || !whatsapp_number) {
+      return apiResponse.error(res, 'username, full_name, email, password, stall_name, and whatsapp_number are required', 400);
+    }
+
+    if (!umkm_location_id && (!umkm_name || !umkm_city_region || !umkm_full_address)) {
+      return apiResponse.error(res, 'Provide umkm_location_id or umkm_name, umkm_city_region, and umkm_full_address', 400);
+    }
+
+    const [existing] = await connection.query(
+      'SELECT id FROM USERS WHERE username = ? OR email = ?',
+      [username, email]
+    );
+    if (existing.length > 0) {
+      await connection.rollback();
+      return apiResponse.error(res, 'Username or Email already exists', 400);
+    }
+
+    let umkmId = umkm_location_id;
+    if (umkmId) {
+      const [umkmRows] = await connection.query('SELECT id FROM UMKM_LOCATIONS WHERE id = ?', [umkmId]);
+      if (umkmRows.length === 0) {
+        await connection.rollback();
+        return apiResponse.error(res, 'UMKM location not found', 404);
+      }
+    } else {
+      umkmId = uuidv4();
+      await connection.query(
+        `INSERT INTO UMKM_LOCATIONS
+         (id, name, description, city_region, full_address, status, approved_by, approved_at)
+         VALUES (?, ?, ?, ?, ?, 'approved', ?, NOW())`,
+        [umkmId, umkm_name, umkm_description || null, umkm_city_region, umkm_full_address, req.user.id]
+      );
+    }
+
+    const userId = uuidv4();
+    const password_hash = await bcrypt.hash(password, 10);
+
+    await connection.query(
+      'INSERT INTO USERS (id, username, full_name, email, password_hash, phone_number, role) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [userId, username, full_name, email, password_hash, phone_number || null, 'seller']
+    );
+    await connection.query('INSERT INTO SELLERS (user_id) VALUES (?)', [userId]);
+
+    const stallId = uuidv4();
+    await connection.query(
+      `INSERT INTO STALLS
+       (id, owner_id, umkm_location_id, name, whatsapp_number, description, status, approved_by, approved_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'approved', ?, NOW())`,
+      [stallId, userId, umkmId, stall_name, whatsapp_number, description || null, req.user.id]
+    );
+
+    await connection.commit();
+    apiResponse.success(res, 'Seller created', { user_id: userId, stall_id: stallId, umkm_location_id: umkmId }, 201);
+  } catch (error) {
+    await connection.rollback();
+    next(error);
+  } finally {
+    connection.release();
+  }
+};
+
 module.exports = {
   getStats, getUsers, updateUserRole,
-  getUmkms, editUmkm, deleteUmkm,
-  getStalls, deleteStall,
+  getUmkms, editUmkm, deleteUmkm, createUmkm,
+  getStalls, deleteStall, createSeller,
   getUmkmApps, getUmkmAppById, reviewUmkmApp,
   getStallApps, getStallAppById, reviewStallApp,
   deleteRating, getMetrics

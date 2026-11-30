@@ -2,11 +2,15 @@ let currentTab = 'active';
 let allOrders = [];
 let selectedStars = 0;
 let socket = null;
+let selectedSplits = new Set();
+let countdownTimer = null;
+const VERIFICATION_TTL_MS = 30 * 60 * 1000;
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!requireAuth()) return;
   await loadOrders();
   setupSocket();
+  startCountdowns();
 });
 
 // ── Tab Switching ──────────────────────────────
@@ -21,6 +25,7 @@ function switchOrderTab(tab) {
 async function loadOrders() {
   const container = document.getElementById('orders-container');
   showLoading(container);
+  selectedSplits.clear();
 
   try {
     const res = await fetchApi('/orders');
@@ -74,14 +79,68 @@ function renderOrders() {
   if (filtered.length === 0) {
     container.innerHTML = '';
     empty.classList.remove('hidden');
+    updateHistoryToolbar();
     return;
   }
 
   empty.classList.add('hidden');
-  container.innerHTML = filtered.map(split => renderSplitCard(split)).join('');
+  container.innerHTML = filtered.map(split => renderSplitCard(split, currentTab === 'history')).join('');
+  updateHistoryToolbar();
 }
 
-function renderSplitCard(split) {
+// ── Bulk Delete (History) ──────────────────────
+function updateHistoryToolbar() {
+  const toolbar = document.getElementById('history-toolbar');
+  if (!toolbar) return;
+  const show = currentTab === 'history' && document.querySelectorAll('.history-checkbox').length > 0;
+  toolbar.classList.toggle('hidden', !show);
+  if (!show) return;
+
+  const btn = document.getElementById('delete-selected-btn');
+  const count = selectedSplits.size;
+  btn.disabled = count === 0;
+  btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">delete</span> Hapus terpilih${count ? ` (${count})` : ''}`;
+
+  const all = document.getElementById('select-all-history');
+  const boxes = document.querySelectorAll('.history-checkbox');
+  all.checked = boxes.length > 0 && count === boxes.length;
+}
+
+function toggleSplitSelection(id, checked) {
+  if (checked) selectedSplits.add(id);
+  else selectedSplits.delete(id);
+  updateHistoryToolbar();
+}
+
+function toggleSelectAllHistory(checked) {
+  document.querySelectorAll('.history-checkbox').forEach(box => {
+    box.checked = checked;
+    if (checked) selectedSplits.add(box.dataset.splitId);
+    else selectedSplits.delete(box.dataset.splitId);
+  });
+  updateHistoryToolbar();
+}
+
+async function deleteSelectedHistory() {
+  if (selectedSplits.size === 0) return;
+  if (!confirm(`Hapus ${selectedSplits.size} pesanan dari riwayat? Tindakan ini tidak bisa dibatalkan.`)) return;
+
+  const btn = document.getElementById('delete-selected-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetchApi('/orders/history', {
+      method: 'DELETE',
+      body: JSON.stringify({ splitIds: [...selectedSplits] })
+    });
+    showToast(`${res.data.deleted} pesanan dihapus dari riwayat`, 'success');
+    await loadOrders();
+  } catch (e) {
+    showToast(e.message || 'Gagal menghapus riwayat', 'error');
+    btn.disabled = false;
+  }
+}
+
+function renderSplitCard(split, selectable = false) {
   const progress = getStatusProgress(split.status);
   const steps = ['pending', 'preparing', 'ready', 'completed'];
   const stepLabels = ['Antrean', 'Dimasak', 'Siap', 'Selesai'];
@@ -96,6 +155,7 @@ function renderSplitCard(split) {
       <!-- Header -->
       <div class="px-5 py-4 border-b border-surface-container flex items-center justify-between">
         <div class="flex items-center gap-3">
+          ${selectable ? `<input type="checkbox" class="history-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest" data-split-id="${split.id}" ${selectedSplits.has(split.id) ? 'checked' : ''} onchange="toggleSplitSelection('${split.id}', this.checked)"/>` : ''}
           <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center flex-shrink-0">
             ${split.stall_photo
               ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" class="w-full h-full rounded-xl object-cover"/>`
@@ -137,7 +197,7 @@ function renderSplitCard(split) {
         </div>
         `}
 
-        <!-- Verification Code (show when ready) -->
+        <!-- Verification Code (show only when ready) -->
         ${split.status === 'ready' ? `
         <div class="bg-tertiary/5 border border-tertiary/20 rounded-xl p-4 mb-4 text-center">
           <p class="text-xs text-on-surface-variant mb-2">Kode Verifikasi (tunjukkan ke kasir)</p>
@@ -147,6 +207,7 @@ function renderSplitCard(split) {
           <button onclick="copyCode('${split.verification_code}')" class="text-xs text-tertiary font-medium hover:underline flex items-center gap-1 mx-auto">
             <span class="material-symbols-outlined text-[14px]">content_copy</span> Salin kode
           </button>
+          ${split.ready_at ? `<p class="text-xs font-medium text-on-surface-variant mt-2" data-expires="${new Date(split.ready_at).getTime() + VERIFICATION_TTL_MS}">--:--</p>` : ''}
         </div>
         ` : ''}
 
@@ -204,7 +265,7 @@ function renderSplitCard(split) {
 // ── Socket.IO ──────────────────────────────────
 function setupSocket() {
   try {
-    socket = io('http://localhost:5000', {
+    socket = io(API_BASE_URL.replace('/api', ''), {
       auth: { token: getToken() }
     });
 
@@ -231,6 +292,10 @@ function setupSocket() {
           if (split) {
             split.status = data.status;
             split.updated_at = data.updatedAt;
+            // Start the countdown the moment the order becomes ready
+            if (data.status === 'ready' && !split.ready_at) {
+              split.ready_at = data.updatedAt;
+            }
           }
         }
       });
@@ -240,6 +305,27 @@ function setupSocket() {
   } catch (e) {
     console.error('Socket setup failed:', e);
   }
+}
+
+// ── Verification Countdown ─────────────────────
+function startCountdowns() {
+  if (countdownTimer) return;
+  const tick = () => {
+    document.querySelectorAll('[data-expires]').forEach(el => {
+      const remaining = Number(el.dataset.expires) - Date.now();
+      if (remaining <= 0) {
+        el.textContent = 'Kode kedaluwarsa';
+        el.classList.remove('text-on-surface-variant');
+        el.classList.add('text-error');
+      } else {
+        const m = Math.floor(remaining / 60000);
+        const s = Math.floor((remaining % 60000) / 1000);
+        el.textContent = `Berlaku ${m}:${String(s).padStart(2, '0')}`;
+      }
+    });
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
 }
 
 // ── Copy Code ──────────────────────────────────

@@ -1,6 +1,8 @@
 let currentSellerTab = 'dashboard';
 let currentQueueTab = 'active';
 let sellerSocket = null;
+let selectedQueue = new Set();
+let queueSort = 'asc'; // asc = oldest first, desc = newest first
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!requireAuth(['seller'])) return;
@@ -233,20 +235,89 @@ function switchQueueTab(tab) {
   loadQueue();
 }
 
+function setQueueSort(value) {
+  queueSort = value === 'desc' ? 'desc' : 'asc';
+  loadQueue();
+}
+
 async function loadQueue() {
   const container = document.getElementById('queue-container');
   showLoading(container);
+  selectedQueue.clear();
   try {
     const endpoint = currentQueueTab === 'active' ? '/seller/queue' : '/seller/queue/history';
     const res = await fetchApi(endpoint);
     const splits = res.data || [];
+
+    // Sort by order date/time. History uses updated_at so the most recently
+    // finished order surfaces first.
+    const sortField = currentQueueTab === 'active' ? 'created_at' : 'updated_at';
+    splits.sort((a, b) => {
+      const ta = new Date(a[sortField] || a.created_at).getTime();
+      const tb = new Date(b[sortField] || b.created_at).getTime();
+      return queueSort === 'asc' ? ta - tb : tb - ta;
+    });
     if (splits.length === 0) {
       container.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Tidak ada pesanan</p>';
+      updateQueueToolbar();
       return;
     }
-    container.innerHTML = splits.map(s => renderQueueCard(s)).join('');
+    container.innerHTML = splits.map(s => renderQueueCard(s, currentQueueTab === 'history')).join('');
+    updateQueueToolbar();
   } catch (e) {
     container.innerHTML = '<p class="text-sm text-error text-center py-8">Gagal memuat antrian</p>';
+  }
+}
+
+// ── Bulk Delete (Queue History) ────────────────
+function updateQueueToolbar() {
+  const toolbar = document.getElementById('queue-toolbar');
+  if (!toolbar) return;
+  const show = currentQueueTab === 'history' && document.querySelectorAll('.queue-checkbox').length > 0;
+  toolbar.classList.toggle('hidden', !show);
+  if (!show) return;
+
+  const btn = document.getElementById('delete-selected-queue-btn');
+  const count = selectedQueue.size;
+  btn.disabled = count === 0;
+  btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">delete</span> Hapus terpilih${count ? ` (${count})` : ''}`;
+
+  const all = document.getElementById('select-all-queue');
+  const boxes = document.querySelectorAll('.queue-checkbox');
+  all.checked = boxes.length > 0 && count === boxes.length;
+}
+
+function toggleQueueSelection(id, checked) {
+  if (checked) selectedQueue.add(id);
+  else selectedQueue.delete(id);
+  updateQueueToolbar();
+}
+
+function toggleSelectAllQueue(checked) {
+  document.querySelectorAll('.queue-checkbox').forEach(box => {
+    box.checked = checked;
+    if (checked) selectedQueue.add(box.dataset.splitId);
+    else selectedQueue.delete(box.dataset.splitId);
+  });
+  updateQueueToolbar();
+}
+
+async function deleteSelectedQueue() {
+  if (selectedQueue.size === 0) return;
+  if (!confirm(`Hapus ${selectedQueue.size} pesanan dari riwayat antrian? Tindakan ini tidak bisa dibatalkan.`)) return;
+
+  const btn = document.getElementById('delete-selected-queue-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetchApi('/seller/queue/history', {
+      method: 'DELETE',
+      body: JSON.stringify({ splitIds: [...selectedQueue] })
+    });
+    showToast(`${res.data.deleted} pesanan dihapus dari riwayat`, 'success');
+    await loadQueue();
+  } catch (e) {
+    showToast(e.message || 'Gagal menghapus riwayat', 'error');
+    btn.disabled = false;
   }
 }
 
@@ -504,7 +575,7 @@ async function handleSaveSettings() {
 // ── Socket.IO ──────────────────────────────────
 function setupSellerSocket() {
   try {
-    sellerSocket = io('http://localhost:5000', { auth: { token: getToken() } });
+    sellerSocket = io(API_BASE_URL.replace('/api', ''), { auth: { token: getToken() } });
     sellerSocket.on('connect', () => console.log('Seller socket connected'));
     sellerSocket.on('seller:new_order', (data) => {
       showToast(`Pesanan baru masuk! #${data.queueNumber}`, 'success');
@@ -518,6 +589,16 @@ function setupSellerSocket() {
         osc.start(); osc.stop(ctx.currentTime + 0.2);
         setTimeout(() => { osc.frequency.value = 1000; const o2 = ctx.createOscillator(); o2.connect(gain); o2.frequency.value = 1000; o2.start(); o2.stop(ctx.currentTime + 0.2); }, 250);
       } catch (e) {}
+      if (currentSellerTab === 'queue') loadQueue();
+      else if (currentSellerTab === 'dashboard') loadDashboard();
+    });
+
+    // Server-side expiry sweep cancels ready orders; refresh the queue so the
+    // expired order disappears without a manual reload.
+    sellerSocket.on('seller:order_updated', (data) => {
+      if (data.reason === 'verification_expired') {
+        showToast('Kode verifikasi kedaluwarsa, pesanan dibatalkan', 'warning');
+      }
       if (currentSellerTab === 'queue') loadQueue();
       else if (currentSellerTab === 'dashboard') loadDashboard();
     });

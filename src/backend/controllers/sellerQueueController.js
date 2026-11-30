@@ -1,9 +1,21 @@
 const db = require('../config/database');
 const apiResponse = require('../utils/apiResponse');
 const socketConfig = require('../config/socket');
+const {
+  expireReadyOrders,
+  recomputeOrderStatus,
+  emitSplitUpdate,
+  VERIFICATION_TTL_MINUTES
+} = require('../utils/expireReadyOrders');
+
+// Verification code is valid for 30 minutes from the moment the order becomes ready
+const VERIFICATION_TTL_MS = VERIFICATION_TTL_MINUTES * 60 * 1000;
 
 const getActiveQueue = async (req, res, next) => {
   try {
+    // Drop ready orders whose verification code already expired before listing.
+    await expireReadyOrders();
+
     const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
@@ -38,7 +50,7 @@ const getHistoryQueue = async (req, res, next) => {
        FROM ORDER_SPLITS os 
        JOIN ORDERS o ON os.order_id = o.id 
        JOIN USERS u ON o.buyer_user_id = u.id 
-       WHERE os.stall_id = ? AND os.status IN ('completed', 'cancelled') 
+       WHERE os.stall_id = ? AND os.status IN ('completed', 'cancelled') AND os.seller_hidden = 0
        ORDER BY os.updated_at DESC`,
       [stalls[0].id]
     );
@@ -66,7 +78,7 @@ const updateStatus = async (req, res, next) => {
     const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
-    const [splits] = await db.query('SELECT status FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
+    const [splits] = await db.query('SELECT status, order_id FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
     if (splits.length === 0) return apiResponse.error(res, 'Order split not found', 404);
     
     const currentStatus = splits[0].status;
@@ -75,14 +87,20 @@ const updateStatus = async (req, res, next) => {
     }
 
     await db.query(
-      'UPDATE ORDER_SPLITS SET status = ? WHERE id = ?',
+      status === 'ready'
+        ? 'UPDATE ORDER_SPLITS SET status = ?, ready_at = COALESCE(ready_at, NOW()) WHERE id = ?'
+        : 'UPDATE ORDER_SPLITS SET status = ? WHERE id = ?',
       [status, splitId]
     );
+
+    if (status === 'cancelled') {
+      await recomputeOrderStatus(splits[0].order_id);
+    }
 
     // Emit socket event to buyer
     try {
       const io = socketConfig.getIo();
-      io.to(`order_\${splitId}`).emit('order:status_updated', {
+      io.to(`order_${splitId}`).emit('order:status_updated', {
         splitId, status, updatedAt: new Date()
       });
     } catch (err) {
@@ -103,11 +121,26 @@ const verifyCode = async (req, res, next) => {
     const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
-    const [splits] = await db.query('SELECT verification_code, status FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
+    const [splits] = await db.query('SELECT verification_code, status, ready_at, order_id FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
     if (splits.length === 0) return apiResponse.error(res, 'Order split not found', 404);
 
     if (splits[0].status !== 'ready') {
       return apiResponse.error(res, 'Order is not ready for pickup', 400);
+    }
+
+    if (!splits[0].ready_at) {
+      return apiResponse.error(res, 'Order is not ready for pickup', 400);
+    }
+
+    if (Date.now() - new Date(splits[0].ready_at).getTime() > VERIFICATION_TTL_MS) {
+      // Expired: cancel and drop from the active queue, keep both sides in sync.
+      await db.query(
+        'UPDATE ORDER_SPLITS SET status = "cancelled" WHERE id = ? AND status = "ready"',
+        [splitId]
+      );
+      await recomputeOrderStatus(splits[0].order_id);
+      emitSplitUpdate(splitId, stalls[0].id, 'cancelled', 'verification_expired');
+      return apiResponse.error(res, 'Verification code has expired', 410);
     }
 
     if (splits[0].verification_code !== code) {
@@ -118,11 +151,12 @@ const verifyCode = async (req, res, next) => {
       'UPDATE ORDER_SPLITS SET status = "completed" WHERE id = ?',
       [splitId]
     );
+    await recomputeOrderStatus(splits[0].order_id);
 
     // Emit socket
     try {
       const io = socketConfig.getIo();
-      io.to(`order_\${splitId}`).emit('order:status_updated', {
+      io.to(`order_${splitId}`).emit('order:status_updated', {
         splitId, status: 'completed', updatedAt: new Date()
       });
     } catch (err) {
@@ -163,10 +197,36 @@ const getQueueDetail = async (req, res, next) => {
   }
 };
 
+const deleteHistory = async (req, res, next) => {
+  try {
+    const { splitIds } = req.body;
+    if (!Array.isArray(splitIds) || splitIds.length === 0) {
+      return apiResponse.error(res, 'No orders selected', 400);
+    }
+
+    const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
+    if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
+
+    // Only completed/cancelled splits of this stall can be hidden
+    const [result] = await db.query(
+      `UPDATE ORDER_SPLITS
+       SET seller_hidden = 1
+       WHERE id IN (?) AND stall_id = ?
+         AND status IN ('completed', 'cancelled') AND seller_hidden = 0`,
+      [splitIds, stalls[0].id]
+    );
+
+    apiResponse.success(res, 'Queue history removed', { deleted: result.affectedRows });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getActiveQueue,
   getHistoryQueue,
   updateStatus,
   verifyCode,
-  getQueueDetail
+  getQueueDetail,
+  deleteHistory
 };

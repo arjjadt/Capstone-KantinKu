@@ -12,10 +12,12 @@ router.patch('/users/:id/role', adminController.updateUserRole);
 
 router.get('/umkm', adminController.getUmkms);
 const { uploadUmkm } = require('../middleware/upload');
+router.post('/umkm', uploadUmkm.single('photo'), adminController.createUmkm);
 router.patch('/umkm/:id', uploadUmkm.single('photo'), adminController.editUmkm);
 router.delete('/umkm/:id', adminController.deleteUmkm);
 
 router.get('/stalls', adminController.getStalls);
+router.post('/sellers', adminController.createSeller);
 router.delete('/stalls/:id', adminController.deleteStall);
 
 router.get('/applications/umkm', adminController.getUmkmApps);
