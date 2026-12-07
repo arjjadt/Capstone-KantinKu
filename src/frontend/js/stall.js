@@ -101,7 +101,7 @@ async function loadStallMenus(stalls) {
       const isOpen = stallData.is_open === 1 || stallData.is_open === true || stallData.is_open === 'true';
 
       const section = document.createElement('div');
-      section.className = 'bg-surface rounded-2xl border border-surface-container-high overflow-hidden shadow-sm mt-4';
+      section.className = 'bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm mt-4';
       section.innerHTML = `
         <div class="px-5 py-4 border-b border-surface-container flex justify-between items-center">
           <h3 class="font-bold text-on-surface text-lg">Semua Menu</h3>
@@ -113,9 +113,9 @@ async function loadStallMenus(stalls) {
           ` : ''}
         </div>
         <!-- Menu Grid -->
-        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           ${menus.length === 0
-            ? '<p class="col-span-full text-center text-sm text-on-surface-variant py-4">Belum ada menu</p>'
+            ? '<p class="col-span-full text-center text-sm text-on-surface-variant py-6">Belum ada menu tersedia</p>'
             : menus.map(menu => renderMenuCard(menu, stallData)).join('')}
         </div>
       `;
@@ -139,16 +139,16 @@ function renderMenuCard(menu, stall) {
     : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
 
   return `
-    <div class="menu-card bg-surface-container-low rounded-xl border border-surface-container-high overflow-hidden transition-all duration-200 ${!canBuy ? 'opacity-60' : ''}" data-menu-id="${menu.id}">
+    <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm transition-all duration-200 ${!canBuy ? 'opacity-60' : ''}" data-menu-id="${menu.id}">
       <div class="relative h-48 bg-surface-container overflow-hidden">
         <img src="${imgUrl}" alt="${menu.name}" class="w-full h-full object-cover"
              onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300'"/>
-        ${!canBuy ? `<div class="absolute inset-0 bg-surface/60 flex items-center justify-center"><span class="bg-error text-on-error text-[10px] font-bold px-2 py-1 rounded-full">${!isOpen ? 'TOKO TUTUP' : 'HABIS'}</span></div>` : ''}
+        ${!canBuy ? `<div class="absolute inset-0 bg-surface/60 flex items-center justify-center"><span class="bg-error text-on-error text-[10px] font-bold px-2.5 py-1 rounded-full">${!isOpen ? 'TOKO TUTUP' : 'HABIS'}</span></div>` : ''}
       </div>
-      <div class="p-3">
+      <div class="p-3.5">
         <h4 class="font-semibold text-on-surface text-sm mb-0.5 line-clamp-1">${menu.name}</h4>
-        <div class="flex items-center justify-between mb-2">
-          <p class="text-primary font-bold text-sm">${formatRupiah(menu.price)}</p>
+        <div class="flex items-center justify-between mb-2.5">
+          <p class="text-primary font-bold text-sm tabular-nums">${formatRupiah(menu.price)}</p>
           ${menu.average_rating ? `
             <div class="flex items-center gap-0.5 bg-amber-50 px-1.5 py-0.5 rounded text-amber-700">
               <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1">star</span>
@@ -412,7 +412,7 @@ async function openReviewsModal(stallId) {
     const ratings = res.data.ratings || [];
     
     if (ratings.length === 0) {
-      list.innerHTML = '<p class="text-center text-sm text-on-surface-variant py-8">Belum ada ulasan.</p>';
+      list.innerHTML = renderEmptyState('rate_review', 'Belum ada ulasan', 'Jadilah yang pertama memberikan ulasan untuk warung ini.');
       return;
     }
     

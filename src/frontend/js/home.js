@@ -130,7 +130,7 @@ async function loadUmkms(search = '', city = '') {
 function renderUmkmCards(umkms) {
   const grid = document.getElementById('umkm-grid');
   grid.innerHTML = umkms.map((umkm, i) => `
-    <a href="menu.html?umkmId=${umkm.id}" onclick="localStorage.setItem('selectedUmkmId', '${umkm.id}')" class="card-hover bg-surface rounded-2xl shadow-sm border border-surface-container-high overflow-hidden cursor-pointer transition-all duration-300 group flex flex-col animate-fadeUp block"
+    <a href="menu.html?umkmId=${umkm.id}" onclick="localStorage.setItem('selectedUmkmId', '${umkm.id}')" class="card-hover bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden cursor-pointer transition-all duration-300 group flex flex-col animate-fadeUp block"
          style="animation-delay:${i * 80}ms">
       <div class="relative h-44 bg-surface-container overflow-hidden">
         <img src="${umkm.photo_url ? (umkm.photo_url.startsWith('http') ? umkm.photo_url : API_BASE_URL.replace('/api','') + umkm.photo_url) : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=600'}"

@@ -81,24 +81,24 @@ async function loadOverview() {
       <p class="text-sm text-on-surface-variant mb-6">Ringkasan operasional platform (transaksi terverifikasi lunas)</p>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-4 sm:p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
           <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-primary">group</span></div>
-          <p class="text-xl sm:text-2xl font-bold text-on-surface">${stats.total_users || 0}</p>
+          <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${stats.total_users || 0}</p>
           <p class="text-xs text-on-surface-variant">Total Pengguna</p>
         </div>
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-4 sm:p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
           <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-secondary">location_city</span></div>
-          <p class="text-xl sm:text-2xl font-bold text-on-surface">${metrics.active_umkm || 0}</p>
+          <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${metrics.active_umkm || 0}</p>
           <p class="text-xs text-on-surface-variant">UMKM Aktif</p>
         </div>
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-4 sm:p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
           <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-tertiary">receipt_long</span></div>
-          <p class="text-xl sm:text-2xl font-bold text-on-surface">${metrics.total_orders || 0}</p>
+          <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${metrics.total_orders || 0}</p>
           <p class="text-xs text-on-surface-variant">Total Pesanan Lunas</p>
         </div>
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-4 sm:p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
           <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-amber-600">payments</span></div>
-          <p class="text-lg sm:text-2xl font-bold text-on-surface break-words">${formatRupiah(metrics.total_revenue || 0)}</p>
+          <p class="text-lg sm:text-2xl font-extrabold text-on-surface break-words tabular-nums">${formatRupiah(metrics.total_revenue || 0)}</p>
           <p class="text-xs text-on-surface-variant">Total Revenue</p>
         </div>
       </div>
@@ -106,41 +106,41 @@ async function loadOverview() {
       <!-- Pending Alerts -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         ${metrics.pending_payments > 0 ? `
-        <div class="bg-primary/5 border border-primary/30 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-primary transition" onclick="switchAdminTab('payments')">
+        <div class="bg-primary/5 border border-primary/25 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-primary hover:shadow-md transition" onclick="switchAdminTab('payments')">
           <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary">qr_code_scanner</span></div>
-          <div><p class="text-lg font-bold text-primary">${metrics.pending_payments}</p><p class="text-xs text-on-surface-variant">Pembayaran QRIS menunggu verifikasi</p></div>
+          <div><p class="text-lg font-extrabold text-primary tabular-nums">${metrics.pending_payments}</p><p class="text-xs text-on-surface-variant">Pembayaran QRIS menunggu verifikasi</p></div>
         </div>` : ''}
         ${metrics.pending_umkm_applications > 0 ? `
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-amber-400 transition" onclick="switchAdminTab('umkm-apps')">
+        <div class="bg-amber-50 border border-amber-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-amber-400 hover:shadow-md transition" onclick="switchAdminTab('umkm-apps')">
           <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-amber-700">pending_actions</span></div>
-          <div><p class="text-lg font-bold text-amber-800">${metrics.pending_umkm_applications}</p><p class="text-xs text-amber-700">Pengajuan UMKM menunggu review</p></div>
+          <div><p class="text-lg font-extrabold text-amber-800 tabular-nums">${metrics.pending_umkm_applications}</p><p class="text-xs text-amber-700">Pengajuan UMKM menunggu review</p></div>
         </div>` : ''}
         ${metrics.pending_stall_applications > 0 ? `
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-blue-400 transition" onclick="switchAdminTab('stall-apps')">
+        <div class="bg-blue-50 border border-blue-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-blue-400 hover:shadow-md transition" onclick="switchAdminTab('stall-apps')">
           <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-blue-700">pending_actions</span></div>
-          <div><p class="text-lg font-bold text-blue-800">${metrics.pending_stall_applications}</p><p class="text-xs text-blue-700">Pengajuan Warung menunggu review</p></div>
+          <div><p class="text-lg font-extrabold text-blue-800 tabular-nums">${metrics.pending_stall_applications}</p><p class="text-xs text-blue-700">Pengajuan Warung menunggu review</p></div>
         </div>` : ''}
       </div>
 
       <!-- Performance -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
           <p class="text-xs text-on-surface-variant mb-1">Pesanan Selesai</p>
-          <p class="text-2xl font-bold text-tertiary">${metrics.completed_orders || 0}</p>
+          <p class="text-2xl font-extrabold text-tertiary tabular-nums">${metrics.completed_orders || 0}</p>
         </div>
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
           <p class="text-xs text-on-surface-variant mb-1">Pesanan Dibatalkan (Lunas)</p>
-          <p class="text-2xl font-bold text-error">${metrics.cancelled_orders || 0}</p>
+          <p class="text-2xl font-extrabold text-error tabular-nums">${metrics.cancelled_orders || 0}</p>
         </div>
-        <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
           <p class="text-xs text-on-surface-variant mb-1">Error Rate</p>
-          <p class="text-2xl font-bold text-on-surface">${metrics.error_rate || 0}%</p>
+          <p class="text-2xl font-extrabold text-on-surface tabular-nums">${metrics.error_rate || 0}%</p>
         </div>
       </div>
 
       <!-- Recent Activity (Responsive Table) -->
       <h3 class="text-sm font-bold text-on-surface mb-3">Aktivitas Terbaru</h3>
-      <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead><tr class="border-b border-surface-container bg-surface-container-low">
@@ -193,7 +193,7 @@ async function loadPayments(filter = 'pending') {
     }
 
     if (payments.length === 0) {
-      list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-10">Tidak ada transaksi pembayaran pada filter ini</p>';
+      list.innerHTML = renderEmptyState('qr_code_scanner', 'Tidak ada transaksi pembayaran', 'Belum ada pembayaran QRIS yang sesuai filter status ini.');
       return;
     }
 
@@ -205,15 +205,15 @@ async function loadPayments(filter = 'pending') {
 
 function getPaymentStatusBadge(p) {
   if (p.status === 'paid') {
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"><span class="material-symbols-outlined text-[14px]">verified</span>Lunas</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20"><span class="material-symbols-outlined text-[14px]">verified</span>Lunas</span>`;
   }
   if (p.status === 'failed') {
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800"><span class="material-symbols-outlined text-[14px]">cancel</span>Ditolak / Expired</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20"><span class="material-symbols-outlined text-[14px]">cancel</span>Ditolak / Expired</span>`;
   }
   if (p.proof_url) {
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"><span class="material-symbols-outlined text-[14px]">hourglass_top</span>Bukti Terunggah</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-blue-50 text-blue-800 ring-blue-600/20"><span class="material-symbols-outlined text-[14px]">hourglass_top</span>Bukti Terunggah</span>`;
   }
-  return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800"><span class="material-symbols-outlined text-[14px]">schedule</span>Belum Upload Bukti</span>`;
+  return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20"><span class="material-symbols-outlined text-[14px]">schedule</span>Belum Upload Bukti</span>`;
 }
 
 function renderPaymentCard(p) {
@@ -224,7 +224,7 @@ function renderPaymentCard(p) {
   const splits = p.splits || [];
 
   return `
-    <div class="bg-surface rounded-2xl border border-surface-container-high p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -235,7 +235,7 @@ function renderPaymentCard(p) {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           ${getPaymentStatusBadge(p)}
-          <span class="text-base font-bold text-primary">${formatRupiah(p.amount)}</span>
+          <span class="text-base font-extrabold text-primary tabular-nums">${formatRupiah(p.amount)}</span>
         </div>
       </div>
 
@@ -245,7 +245,7 @@ function renderPaymentCard(p) {
         ${splits.map(s => `
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="text-on-surface font-medium">${s.stall_name} <span class="font-mono text-on-surface-variant">(${s.queue_number})</span></span>
-            <span class="font-semibold text-on-surface">${formatRupiah(s.subtotal)}</span>
+            <span class="font-semibold text-on-surface tabular-nums">${formatRupiah(s.subtotal)}</span>
           </div>
         `).join('') || '<p class="text-xs text-on-surface-variant">-</p>'}
       </div>
@@ -357,9 +357,9 @@ async function loadUmkmApps() {
   try {
     const res = await fetchApi('/admin/applications/umkm');
     const apps = res.data || [];
-    if (apps.length === 0) { list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Tidak ada pengajuan</p>'; return; }
+    if (apps.length === 0) { list.innerHTML = renderEmptyState('domain_add', 'Tidak ada pengajuan UMKM', 'Pengajuan lokasi UMKM baru dari pengguna akan tampil di sini.'); return; }
     list.innerHTML = apps.map(app => `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h3 class="font-bold text-on-surface">${app.proposed_name}</h3>
@@ -394,9 +394,9 @@ async function loadStallApps() {
   try {
     const res = await fetchApi('/admin/applications/stall');
     const apps = res.data || [];
-    if (apps.length === 0) { list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Tidak ada pengajuan</p>'; return; }
+    if (apps.length === 0) { list.innerHTML = renderEmptyState('add_business', 'Tidak ada pengajuan warung', 'Pengajuan warung baru dari calon penjual akan tampil di sini.'); return; }
     list.innerHTML = apps.map(app => `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h3 class="font-bold text-on-surface">${app.proposed_name}</h3>
@@ -455,12 +455,12 @@ async function handleReview(status) {
 // ── Users (Responsive Table) ───────────────────
 async function loadUsers() {
   const container = document.getElementById('users-list');
-  showLoading(container);
+  showLoading(container, 'table');
   try {
     const res = await fetchApi('/admin/users');
     const users = res.data || [];
     container.innerHTML = `
-      <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead><tr class="border-b border-surface-container bg-surface-container-low">
@@ -471,12 +471,12 @@ async function loadUsers() {
             </tr></thead>
             <tbody>
               ${users.map(u => `
-                <tr class="border-b border-surface-container last:border-0 hover:bg-surface-container-low transition">
+                <tr class="border-b border-slate-100 last:border-0 hover:bg-surface-container-low transition">
                   <td class="px-4 py-3 font-medium text-on-surface whitespace-nowrap">${u.username}</td>
                   <td class="px-4 py-3 text-on-surface whitespace-nowrap">${u.full_name}</td>
                   <td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">${u.email}</td>
                   <td class="px-4 py-3 whitespace-nowrap">
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${u.role === 'admin' ? 'bg-primary/10 text-primary' : u.role === 'seller' ? 'bg-tertiary/10 text-tertiary' : 'bg-secondary/10 text-secondary'}">${u.role}</span>
+                    <span class="kk-pill px-2.5 py-1 text-[11px] ring-1 ring-inset ${u.role === 'admin' ? 'bg-primary/10 text-primary ring-primary/20' : u.role === 'seller' ? 'bg-emerald-50 text-emerald-800 ring-emerald-600/20' : 'bg-blue-50 text-blue-800 ring-blue-600/20'}">${u.role}</span>
                   </td>
                 </tr>
               `).join('')}
@@ -497,9 +497,9 @@ async function loadUmkmMgmt() {
   try {
     const res = await fetchApi('/admin/umkm');
     const umkms = res.data || [];
-    if (umkms.length === 0) { list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Belum ada UMKM</p>'; return; }
+    if (umkms.length === 0) { list.innerHTML = renderEmptyState('location_city', 'Belum ada UMKM', 'Klik "Tambah UMKM" untuk menambahkan lokasi kantin baru.'); return; }
     list.innerHTML = umkms.map(u => `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-4 flex items-center justify-between gap-3">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <p class="font-bold text-on-surface text-sm truncate">${u.name}</p>
           <p class="text-xs text-on-surface-variant">${u.city_region} · ${u.status}</p>
@@ -576,9 +576,9 @@ async function loadStallMgmt() {
   try {
     const res = await fetchApi('/admin/stalls');
     const stalls = res.data || [];
-    if (stalls.length === 0) { list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Belum ada warung</p>'; return; }
+    if (stalls.length === 0) { list.innerHTML = renderEmptyState('storefront', 'Belum ada warung', 'Klik "Tambah Seller" atau setujui pengajuan warung.'); return; }
     list.innerHTML = stalls.map(s => `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-4 flex items-center justify-between gap-3">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <p class="font-bold text-on-surface text-sm truncate">${s.name}</p>
           <p class="text-xs text-on-surface-variant">Owner: ${s.owner_name || s.owner_id || '-'}</p>

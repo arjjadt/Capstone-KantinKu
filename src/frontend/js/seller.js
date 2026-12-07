@@ -54,37 +54,37 @@ async function loadDashboard() {
     }
 
     document.getElementById('dashboard-stats').innerHTML = `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center">
             <span class="material-symbols-outlined text-tertiary">payments</span>
           </div>
           <span class="text-xs font-medium text-on-surface-variant">Pendapatan Hari Ini</span>
         </div>
-        <p class="text-2xl font-bold text-on-surface">${formatRupiah(report.total_revenue || 0)}</p>
+        <p class="text-2xl font-extrabold text-on-surface tabular-nums">${formatRupiah(report.total_revenue || 0)}</p>
       </div>
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
             <span class="material-symbols-outlined text-secondary">shopping_bag</span>
           </div>
           <span class="text-xs font-medium text-on-surface-variant">Item Terjual</span>
         </div>
-        <p class="text-2xl font-bold text-on-surface">${report.items_sold || 0}</p>
+        <p class="text-2xl font-extrabold text-on-surface tabular-nums">${report.items_sold || 0}</p>
       </div>
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
             <span class="material-symbols-outlined text-primary">pending_actions</span>
           </div>
           <span class="text-xs font-medium text-on-surface-variant">Antrian Aktif</span>
         </div>
-        <p class="text-2xl font-bold text-on-surface">${queue.length}</p>
+        <p class="text-2xl font-extrabold text-on-surface tabular-nums">${queue.length}</p>
       </div>
     `;
 
     document.getElementById('dashboard-recent').innerHTML = queue.length === 0
-      ? '<p class="text-sm text-on-surface-variant text-center py-8">Belum ada pesanan aktif</p>'
+      ? renderEmptyState('receipt_long', 'Belum ada pesanan aktif', 'Pesanan yang sudah dikonfirmasi lunas oleh Admin akan masuk otomatis ke sini.')
       : queue.slice(0, 5).map(s => renderQueueCard(s)).join('');
   } catch (e) {
     console.error('Dashboard load error:', e);
@@ -94,25 +94,25 @@ async function loadDashboard() {
 // ── Catalog ────────────────────────────────────
 async function loadCatalog() {
   const grid = document.getElementById('catalog-grid');
-  showLoading(grid);
+  showLoading(grid, 'grid');
   try {
     const res = await fetchApi('/seller/menu');
     const menus = res.data || [];
     if (menus.length === 0) {
-      grid.innerHTML = '<p class="col-span-full text-center text-sm text-on-surface-variant py-8">Belum ada menu. Klik "Tambah Menu" untuk memulai.</p>';
+      grid.innerHTML = renderEmptyState('restaurant_menu', 'Belum ada menu', 'Klik "Tambah Menu" di pojok kanan atas untuk mulai menambahkan produk.');
       return;
     }
     grid.innerHTML = menus.map(menu => {
       const imgUrl = menu.photo_url ? `${API_BASE_URL.replace('/api','')}${menu.photo_url}` : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
       const isAvailable = menu.availability === 'available';
       return `
-        <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden shadow-sm">
+        <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
           <div class="h-48 bg-surface-container overflow-hidden relative">
             <img src="${imgUrl}" alt="${menu.name}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300'"/>
           </div>
           <div class="p-4">
             <h4 class="font-bold text-on-surface text-sm mb-1">${menu.name}</h4>
-            <p class="text-primary font-bold text-sm mb-3">${formatRupiah(menu.price)}</p>
+            <p class="text-primary font-bold text-sm mb-3 tabular-nums">${formatRupiah(menu.price)}</p>
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <div class="toggle-switch ${isAvailable ? 'active' : ''}" onclick="handleToggleAvailability('${menu.id}', '${menu.availability}')"></div>
@@ -258,7 +258,11 @@ async function loadQueue() {
       return queueSort === 'asc' ? ta - tb : tb - ta;
     });
     if (splits.length === 0) {
-      container.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">Tidak ada pesanan</p>';
+      container.innerHTML = renderEmptyState(
+        'receipt_long',
+        currentQueueTab === 'active' ? 'Tidak ada antrean aktif' : 'Belum ada riwayat pesanan',
+        currentQueueTab === 'active' ? 'Pesanan lunas yang masuk akan tampil di sini.' : 'Pesanan yang telah selesai atau dibatalkan akan tercatat di sini.'
+      );
       updateQueueToolbar();
       return;
     }
@@ -326,7 +330,9 @@ function formatDiningOption(option) {
   return {
     label: isTakeaway ? 'Bungkus' : 'Makan di Tempat',
     icon: isTakeaway ? 'takeout_dining' : 'restaurant',
-    badgeClass: isTakeaway ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+    badgeClass: isTakeaway
+      ? 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20'
+      : 'bg-blue-50 text-blue-800 ring-1 ring-inset ring-blue-600/20'
   };
 }
 
@@ -334,21 +340,21 @@ function renderQueueCard(split, selectable = false) {
   const isActive = ['pending', 'preparing', 'ready'].includes(split.status);
   const dining = formatDiningOption(split.dining_option);
   return `
-    <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden shadow-sm">
-      <div class="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface-container">
+    <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+      <div class="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
         <div class="flex items-center gap-3 min-w-0">
           ${selectable ? `<input type="checkbox" class="queue-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest flex-shrink-0" data-split-id="${split.id}" ${selectedQueue.has(split.id) ? 'checked' : ''} onchange="toggleQueueSelection('${split.id}', this.checked)"/>` : ''}
           <div class="min-w-0">
-            <p class="text-xl sm:text-2xl font-bold text-primary break-all">${split.queue_number}</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-primary break-all tabular-nums">${split.queue_number}</p>
             <p class="text-xs text-on-surface-variant">${split.buyer_name || 'Pembeli'} · ${timeAgo(split.created_at)}</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+          <span class="kk-pill px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
             <span class="material-symbols-outlined text-[12px]">verified</span>Lunas QRIS
           </span>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dining.badgeClass}">
-            <span class="material-symbols-outlined text-[12px] align-middle">${dining.icon}</span>
+          <span class="kk-pill px-2.5 py-1 text-[11px] ${dining.badgeClass}">
+            <span class="material-symbols-outlined text-[12px]">${dining.icon}</span>
             ${dining.label}
           </span>
           ${getStatusBadge(split.status)}
@@ -357,16 +363,16 @@ function renderQueueCard(split, selectable = false) {
       <div class="px-4 sm:px-5 py-3 space-y-1.5">
         ${(split.items || []).map(item => `
           <div class="flex justify-between gap-2 text-sm">
-            <span class="text-on-surface">${item.menu_name_snapshot} ×${item.quantity}</span>
-            <span class="font-medium whitespace-nowrap">${formatRupiah(item.price_snapshot * item.quantity)}</span>
+            <span class="text-on-surface">${item.menu_name_snapshot} <span class="tabular-nums">×${item.quantity}</span></span>
+            <span class="font-medium whitespace-nowrap tabular-nums">${formatRupiah(item.price_snapshot * item.quantity)}</span>
           </div>
           ${item.notes ? `<div class="flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800"><span class="material-symbols-outlined text-[14px] mt-0.5">sticky_note_2</span><span class="font-medium">${item.notes}</span></div>` : ''}
         `).join('')}
       </div>
-      <div class="px-4 sm:px-5 py-3 border-t border-surface-container flex flex-wrap justify-between items-center gap-2">
-        <span class="font-bold text-primary text-sm">${formatRupiah(split.subtotal)}</span>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <span class="font-bold text-primary text-sm tabular-nums">${formatRupiah(split.subtotal)}</span>
         ${isActive ? renderQueueActions(split) : ''}
-        ${!isActive && split.status === 'completed' ? `<button onclick="printInvoice('${split.id}')" class="px-3 py-1.5 border border-surface-variant text-on-surface-variant text-xs font-semibold rounded-lg hover:bg-surface-container transition flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">receipt_long</span> Cetak Struk</button>` : ''}
+        ${!isActive && split.status === 'completed' ? `<button onclick="printInvoice('${split.id}')" class="px-3 py-1.5 border border-slate-200 text-on-surface-variant text-xs font-semibold rounded-xl hover:bg-surface-container transition flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">receipt_long</span> Cetak Struk</button>` : ''}
       </div>
     </div>
   `;
@@ -494,17 +500,17 @@ async function loadReport(period) {
     const data = res.data || {};
     const periodLabel = period === 'daily' ? 'Hari Ini' : period === 'weekly' ? 'Minggu Ini' : 'Bulan Ini';
     container.innerHTML = `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <p class="text-xs text-on-surface-variant mb-1">Total Pendapatan (${periodLabel})</p>
-        <p class="text-2xl font-bold text-tertiary">${formatRupiah(data.total_revenue || 0)}</p>
+        <p class="text-2xl font-extrabold text-tertiary tabular-nums">${formatRupiah(data.total_revenue || 0)}</p>
       </div>
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <p class="text-xs text-on-surface-variant mb-1">Total Pesanan</p>
-        <p class="text-2xl font-bold text-on-surface">${data.total_orders || 0}</p>
+        <p class="text-2xl font-extrabold text-on-surface tabular-nums">${data.total_orders || 0}</p>
       </div>
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <p class="text-xs text-on-surface-variant mb-1">Item Terjual</p>
-        <p class="text-2xl font-bold text-on-surface">${data.items_sold || 0}</p>
+        <p class="text-2xl font-extrabold text-on-surface tabular-nums">${data.items_sold || 0}</p>
       </div>
     `;
   } catch (e) {
@@ -545,7 +551,7 @@ async function loadSettings() {
     const res = await fetchApi('/seller/stall/my/profile');
     const stall = res.data;
     container.innerHTML = `
-      <div class="bg-surface rounded-2xl border border-surface-container-high p-6 space-y-4">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
         <div>
           <label class="block text-xs font-medium text-on-surface mb-1">Nama Warung</label>
           <input id="s-name" type="text" value="${stall.name || ''}" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition"/>
