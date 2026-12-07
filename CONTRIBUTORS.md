@@ -9,13 +9,6 @@ Program Studi Teknik Informatika, Fakultas Teknik dan Ilmu Komputer (FTIK), **Un
 | :--- | :--- | :--- | :--- |
 | **Arjja Dharma Tjahjo** | Project Manager / Leader | `@arjjadt` | `arjjadharmatjahjo@gmail.com` |
 | **Naufal Labib Rahmadany** | Full-Stack Developer (Backend & Frontend) | `@Labib1204` | `labib1204rahmadany@gmail.com` |
-| **Muhammad Adrian Maulana** | Full-Stack Developer & Dokumentasi Teknis | `@Iannnnnnnnnn-ngoding` | `adrianma391@gmail.com` |
-| **Faliza Dineta** | QA & Dokumentasi *(sesuaikan jika berbeda)* | `[Perlu dilengkapi: @username-github]` | `[Perlu dilengkapi]` |
-| **Sarah Melodya** | `[Perlu dilengkapi]` | `[Perlu dilengkapi: @username-github]` | `[Perlu dilengkapi]` |
-
----
-
-## Catatan Klarifikasi Akun Git
-
-1. **Akun `YannXElysia` (`kuraku1704@gmail.com`):** Akun ini tercatat sebagai *author* pada commit `10c0c81` dan `60384c6` (`feature/kantinku-updates`). Identitas pemilik akun ini perlu dikonfirmasi dan dipetakan secara resmi ke anggota Kelompok 4 terkait agar riwayat kontribusi tetap tertelusur (*traceable*).
-2. **Kontribusi Seluruh Anggota:** Pastikan seluruh anggota—termasuk **Faliza Dineta** dan **Sarah Melodya**—menggunakan akun GitHub masing-masing pada konfigurasi Git lokal (`git config user.name` & `user.email`) dan memiliki jejak *commit* serta Pull Request yang jelas pada pengerjaan tahap berikutnya.
+| **Muhammad Adrian Maulana** | Full-Stack Developer & Dokumentasi Teknis | `@Iannnnnnnnnn-ngoding` / `YannXElysia` | `adrianma391@gmail.com` / `kuraku1704@gmail.com` |
+| **Faliza Dineta** | QA & Dokumentasi | `-` | `-` |
+| **Sarah Melodya** | Dokumentasi & Dukungan Pengujian | `-` | `-` |

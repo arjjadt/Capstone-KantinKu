@@ -7,9 +7,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "migrate": "node database/migrate.js",
-    "test": "test",
-    "test:watch": "test --watch",
-    "test:coverage": "test --coverage"
+    "seed": "node database/seed.js",
+    "test:e2e": "node tests/verify_progress2.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
