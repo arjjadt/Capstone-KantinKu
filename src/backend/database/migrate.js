@@ -5,6 +5,42 @@ const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
+async function ensureColumn(connection, dbName, tableName, columnName, columnDef) {
+  const [cols] = await connection.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+    [dbName, tableName, columnName]
+  );
+  if (cols.length === 0) {
+    console.log(`Adding column ${tableName}.${columnName}...`);
+    await connection.query(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnDef}`);
+  }
+}
+
+async function ensureIndex(connection, dbName, tableName, indexName, alterSql) {
+  const [indexes] = await connection.query(
+    `SELECT INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?`,
+    [dbName, tableName, indexName]
+  );
+  if (indexes.length === 0) {
+    console.log(`Adding index ${indexName} on ${tableName}...`);
+    await connection.query(alterSql);
+  }
+}
+
+async function ensureForeignKey(connection, dbName, tableName, constraintName, alterSql) {
+  const [constraints] = await connection.query(
+    `SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND CONSTRAINT_NAME = ?`,
+    [dbName, tableName, constraintName]
+  );
+  if (constraints.length === 0) {
+    console.log(`Adding constraint ${constraintName} on ${tableName}...`);
+    await connection.query(alterSql);
+  }
+}
+
 async function runMigration() {
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
@@ -38,6 +74,41 @@ async function runMigration() {
           throw err;
         }
       }
+    }
+
+    // Idempotent schema upgrades for existing databases
+    await ensureColumn(connection, dbName, 'APPLICATIONS', 'prospective_sellers', 'TEXT NULL AFTER document_url');
+    await ensureColumn(connection, dbName, 'PAYMENTS', 'proof_url', 'VARCHAR(255) NULL AFTER amount');
+    await ensureColumn(connection, dbName, 'PAYMENTS', 'proof_uploaded_at', 'TIMESTAMP NULL AFTER proof_url');
+    await ensureColumn(connection, dbName, 'PAYMENTS', 'verified_by', 'CHAR(36) NULL AFTER proof_uploaded_at');
+    await ensureColumn(connection, dbName, 'PAYMENTS', 'rejection_reason', 'TEXT NULL AFTER verified_by');
+    await ensureColumn(connection, dbName, 'PAYMENTS', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at');
+    await ensureIndex(connection, dbName, 'PAYMENTS', 'uq_payments_order', 'ALTER TABLE PAYMENTS ADD CONSTRAINT uq_payments_order UNIQUE (order_id)');
+    await ensureIndex(connection, dbName, 'PAYMENTS', 'idx_payments_status', 'CREATE INDEX idx_payments_status ON PAYMENTS(status)');
+    await ensureForeignKey(
+      connection,
+      dbName,
+      'PAYMENTS',
+      'fk_payments_verified_by',
+      'ALTER TABLE PAYMENTS ADD CONSTRAINT fk_payments_verified_by FOREIGN KEY (verified_by) REFERENCES ADMINS(user_id) ON DELETE SET NULL'
+    );
+
+    // Backfill paid PAYMENTS records for legacy completed orders (e.g. seeded orders prior to QRIS migration)
+    const [legacyCompleted] = await connection.query(
+      `SELECT o.id, o.total_price, COALESCE(o.updated_at, o.created_at) AS paid_time
+       FROM ORDERS o
+       LEFT JOIN PAYMENTS p ON o.id = p.order_id
+       WHERE o.status = 'completed' AND p.id IS NULL`
+    );
+    for (const order of legacyCompleted) {
+      await connection.query(
+        `INSERT INTO PAYMENTS (id, order_id, method, status, amount, paid_at)
+         VALUES (?, ?, 'qris', 'paid', ?, ?)`,
+        [uuidv4(), order.id, order.total_price, order.paid_time]
+      );
+    }
+    if (legacyCompleted.length > 0) {
+      console.log(`Backfilled ${legacyCompleted.length} legacy completed order payment(s).`);
     }
 
     console.log('Seeding Admin account...');

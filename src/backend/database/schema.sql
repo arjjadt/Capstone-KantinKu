@@ -135,6 +135,7 @@ CREATE TABLE IF NOT EXISTS APPLICATIONS (
     city_region VARCHAR(255) NULL,
     full_address TEXT NULL,
     document_url VARCHAR(255) NULL,
+    prospective_sellers TEXT NULL,
     -- Kolom khusus STALL (NULL jika type = 'umkm')
     umkm_location_id CHAR(36) NULL,
     whatsapp_number VARCHAR(20) NULL,
@@ -164,12 +165,19 @@ CREATE TABLE IF NOT EXISTS RATINGS (
 CREATE TABLE IF NOT EXISTS PAYMENTS (
     id CHAR(36) PRIMARY KEY,
     order_id CHAR(36) NOT NULL,
-    method ENUM('cash', 'qris', 'transfer') NOT NULL,
+    method ENUM('cash', 'qris', 'transfer') NOT NULL DEFAULT 'qris',
     status ENUM('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
     amount DECIMAL(10,2) NOT NULL,
+    proof_url VARCHAR(255) NULL,
+    proof_uploaded_at TIMESTAMP NULL,
+    verified_by CHAR(36) NULL,
+    rejection_reason TEXT NULL,
     paid_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (order_id) REFERENCES ORDERS(id) ON DELETE CASCADE
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_payments_order UNIQUE (order_id),
+    FOREIGN KEY (order_id) REFERENCES ORDERS(id) ON DELETE CASCADE,
+    CONSTRAINT fk_payments_verified_by FOREIGN KEY (verified_by) REFERENCES ADMINS(user_id) ON DELETE SET NULL
 );
 
 -- INDEXES
@@ -179,3 +187,4 @@ CREATE INDEX idx_umkm_city ON UMKM_LOCATIONS(city_region);
 CREATE INDEX idx_menu_stall ON MENU_ITEMS(stall_id);
 CREATE INDEX idx_applications_type_status ON APPLICATIONS(type, status);
 CREATE INDEX idx_stalls_status ON STALLS(status);
+CREATE INDEX idx_payments_status ON PAYMENTS(status);

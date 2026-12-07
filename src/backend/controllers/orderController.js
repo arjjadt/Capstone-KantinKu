@@ -1,9 +1,11 @@
 const db = require('../config/database');
+const fs = require('fs');
 const apiResponse = require('../utils/apiResponse');
 const { v4: uuidv4 } = require('uuid');
 const generateCode = require('../utils/generateCode');
 const generateQueueNumber = require('../utils/generateQueueNumber');
 const socketConfig = require('../config/socket');
+const { expireUnpaidOrders } = require('../utils/expireReadyOrders');
 
 const createValidationError = (message) => {
   const err = new Error(message);
@@ -128,30 +130,25 @@ const checkout = async (req, res, next) => {
       [orderItems]
     );
 
+    // Insert centralized QRIS Payment (pending until buyer uploads proof and Admin verifies)
+    const paymentId = uuidv4();
+    await connection.query(
+      `INSERT INTO PAYMENTS (id, order_id, method, status, amount)
+       VALUES (?, ?, 'qris', 'pending', ?)`,
+      [paymentId, orderId, grandTotal]
+    );
+
     await connection.commit();
 
-    // Emit socket events for sellers
-    try {
-      const io = socketConfig.getIo();
-      for (const split of splits) {
-        const stallId = split[2];
-        const splitId = split[0];
-        const queueNumber = split[3];
-        const diningOption = split[5];
-        
-        const splitItems = orderItems.filter(i => i[1] === splitId).map(i => ({
-           name: i[3], qty: i[5], notes: i[6]
-        }));
+    // NOTE: Do NOT emit 'seller:new_order' here. Sellers only receive the order
+    // after Admin confirms the QRIS payment as 'paid'.
 
-        io.to(`stall_${stallId}`).emit('seller:new_order', {
-          splitId, queueNumber, diningOption, items: splitItems
-        });
-      }
-    } catch (socketErr) {
-      console.error('Socket error during checkout:', socketErr);
-    }
-
-    apiResponse.success(res, 'Order placed successfully', { orderId }, 201);
+    apiResponse.success(
+      res,
+      'Order placed successfully. Please complete QRIS payment.',
+      { orderId, paymentId, total_price: grandTotal, payment_status: 'pending' },
+      201
+    );
   } catch (error) {
     await connection.rollback();
     if (error.statusCode === 400) {
@@ -163,10 +160,84 @@ const checkout = async (req, res, next) => {
   }
 };
 
+const uploadPaymentProof = async (req, res, next) => {
+  const cleanupFile = () => {
+    if (req.file && req.file.path) {
+      fs.unlink(req.file.path, () => {});
+    }
+  };
+
+  try {
+    const { id } = req.params;
+    if (!req.file) {
+      return apiResponse.error(res, 'Payment proof image is required', 400);
+    }
+
+    await expireUnpaidOrders();
+
+    const [rows] = await db.query(
+      `SELECT o.id, o.status AS order_status, p.id AS payment_id, p.status AS payment_status
+       FROM ORDERS o
+       JOIN PAYMENTS p ON o.id = p.order_id
+       WHERE o.id = ? AND o.buyer_user_id = ?`,
+      [id, req.user.id]
+    );
+
+    if (rows.length === 0) {
+      cleanupFile();
+      return apiResponse.error(res, 'Order not found', 404);
+    }
+
+    const row = rows[0];
+    if (row.payment_status !== 'pending' || row.order_status === 'cancelled') {
+      cleanupFile();
+      return apiResponse.error(res, 'Payment cannot be updated because it is no longer pending', 400);
+    }
+
+    const proofUrl = `/uploads/payments/${req.file.filename}`;
+    await db.query(
+      'UPDATE PAYMENTS SET proof_url = ?, proof_uploaded_at = NOW() WHERE id = ?',
+      [proofUrl, row.payment_id]
+    );
+
+    // Notify Admin dashboard in real time
+    try {
+      const io = socketConfig.getIo();
+      io.to('admin_room').emit('admin:payment_proof_uploaded', {
+        orderId: id,
+        paymentId: row.payment_id,
+        buyerId: req.user.id,
+        proofUrl,
+        uploadedAt: new Date()
+      });
+    } catch (socketErr) {
+      console.error('Socket error during payment proof upload:', socketErr);
+    }
+
+    apiResponse.success(res, 'Payment proof uploaded successfully. Waiting for Admin confirmation.', {
+      orderId: id,
+      paymentId: row.payment_id,
+      proof_url: proofUrl,
+      status: 'pending'
+    });
+  } catch (error) {
+    cleanupFile();
+    next(error);
+  }
+};
+
 const getMyOrders = async (req, res, next) => {
   try {
+    await expireUnpaidOrders();
     const [orders] = await db.query(
-      'SELECT * FROM ORDERS WHERE buyer_user_id = ? ORDER BY created_at DESC',
+      `SELECT o.*,
+              p.id AS payment_id, p.method AS payment_method, p.status AS payment_status,
+              p.amount AS payment_amount, p.proof_url, p.proof_uploaded_at,
+              p.paid_at, p.rejection_reason, p.created_at AS payment_created_at
+       FROM ORDERS o
+       LEFT JOIN PAYMENTS p ON o.id = p.order_id
+       WHERE o.buyer_user_id = ?
+       ORDER BY o.created_at DESC`,
       [req.user.id]
     );
     apiResponse.success(res, 'Orders retrieved', orders);
@@ -178,13 +249,43 @@ const getMyOrders = async (req, res, next) => {
 const getOrderById = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const [orders] = await db.query('SELECT * FROM ORDERS WHERE id = ? AND buyer_user_id = ?', [id, req.user.id]);
-    
+    const [orders] = await db.query(
+      `SELECT o.*,
+              p.id AS payment_id, p.method AS payment_method, p.status AS payment_status,
+              p.amount AS payment_amount, p.proof_url, p.proof_uploaded_at,
+              p.paid_at, p.rejection_reason, p.created_at AS payment_created_at
+       FROM ORDERS o
+       LEFT JOIN PAYMENTS p ON o.id = p.order_id
+       WHERE o.id = ? AND o.buyer_user_id = ?`,
+      [id, req.user.id]
+    );
+
     if (orders.length === 0) return apiResponse.error(res, 'Order not found', 404);
-    const order = orders[0];
+    const row = orders[0];
+    const order = {
+      id: row.id,
+      buyer_user_id: row.buyer_user_id,
+      status: row.status,
+      total_price: row.total_price,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      payment: row.payment_id
+        ? {
+            id: row.payment_id,
+            method: row.payment_method,
+            status: row.payment_status,
+            amount: row.payment_amount,
+            proof_url: row.proof_url,
+            proof_uploaded_at: row.proof_uploaded_at,
+            paid_at: row.paid_at,
+            rejection_reason: row.rejection_reason,
+            created_at: row.payment_created_at
+          }
+        : null
+    };
 
     const [splits] = await db.query(
-      `SELECT os.*, s.name as stall_name, s.photo_url as stall_photo,
+      `SELECT os.*, s.name as stall_name, s.photo_url as stall_photo, s.whatsapp_number as stall_whatsapp,
        (SELECT COUNT(id) FROM RATINGS r WHERE r.order_split_id = os.id) as is_rated
        FROM ORDER_SPLITS os 
        JOIN STALLS s ON os.stall_id = s.id 
@@ -210,10 +311,12 @@ const getOrderSplitById = async (req, res, next) => {
 
     const [splits] = await db.query(
       `SELECT os.*, s.name as stall_name, s.photo_url as stall_photo, s.whatsapp_number as stall_whatsapp,
+       p.status as payment_status, p.method as payment_method, p.paid_at as payment_paid_at, p.rejection_reason as payment_rejection_reason,
        (SELECT COUNT(id) FROM RATINGS r WHERE r.order_split_id = os.id) as is_rated
        FROM ORDER_SPLITS os 
        JOIN STALLS s ON os.stall_id = s.id 
        JOIN ORDERS o ON os.order_id = o.id
+       LEFT JOIN PAYMENTS p ON o.id = p.order_id
        WHERE os.id = ? AND o.buyer_user_id = ? AND os.buyer_hidden = 0`, 
       [splitId, req.user.id]
     );
@@ -255,6 +358,7 @@ const deleteHistory = async (req, res, next) => {
 
 module.exports = {
   checkout,
+  uploadPaymentProof,
   getMyOrders,
   getOrderById,
   getOrderSplitById,

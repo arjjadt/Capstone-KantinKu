@@ -9,17 +9,18 @@ const getReport = async (req, res, next) => {
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
     const stallId = stalls[0].id;
 
-    let dateCondition = 'DATE(updated_at) = CURDATE()'; // Default daily
+    let dateCondition = 'DATE(os.updated_at) = CURDATE()'; // Default daily
     if (period === 'weekly') {
-      dateCondition = 'YEARWEEK(updated_at, 1) = YEARWEEK(CURDATE(), 1)';
+      dateCondition = 'YEARWEEK(os.updated_at, 1) = YEARWEEK(CURDATE(), 1)';
     } else if (period === 'monthly') {
-      dateCondition = 'YEAR(updated_at) = YEAR(CURDATE()) AND MONTH(updated_at) = MONTH(CURDATE())';
+      dateCondition = 'YEAR(os.updated_at) = YEAR(CURDATE()) AND MONTH(os.updated_at) = MONTH(CURDATE())';
     }
 
     const [revenueRows] = await db.query(
-      `SELECT SUM(subtotal) as total_revenue, COUNT(id) as total_orders 
-       FROM ORDER_SPLITS 
-       WHERE stall_id = ? AND status = 'completed' AND ${dateCondition}`,
+      `SELECT SUM(os.subtotal) as total_revenue, COUNT(os.id) as total_orders 
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE os.stall_id = ? AND p.status = 'paid' AND os.status = 'completed' AND ${dateCondition}`,
       [stallId]
     );
 
@@ -27,7 +28,8 @@ const getReport = async (req, res, next) => {
       `SELECT SUM(oi.quantity) as items_sold 
        FROM ORDER_ITEMS oi 
        JOIN ORDER_SPLITS os ON oi.order_split_id = os.id 
-       WHERE os.stall_id = ? AND os.status = 'completed' AND ${dateCondition}`,
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE os.stall_id = ? AND p.status = 'paid' AND os.status = 'completed' AND ${dateCondition}`,
       [stallId]
     );
 

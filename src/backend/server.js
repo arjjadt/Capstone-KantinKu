@@ -7,7 +7,7 @@ require('dotenv').config();
 
 const socketConfig = require('./config/socket');
 const errorHandler = require('./middleware/errorHandler');
-const { expireReadyOrders } = require('./utils/expireReadyOrders');
+const { expireReadyOrders, expireUnpaidOrders } = require('./utils/expireReadyOrders');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -33,7 +33,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Create upload directories if they don't exist
-const uploadDirs = ['avatars', 'menus', 'umkm', 'stalls'].map(dir => path.join(__dirname, 'uploads', dir));
+const uploadDirs = ['avatars', 'menus', 'umkm', 'stalls', 'payments'].map(dir => path.join(__dirname, 'uploads', dir));
 uploadDirs.forEach(dir => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -71,10 +71,11 @@ server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
-// Sweep expired verification codes every minute so the seller queue stays clean
+// Sweep expired verification codes and unpaid QRIS orders every minute so queues stay clean
 // even when nobody is polling.
 const runExpirySweep = () => {
-  expireReadyOrders().catch(err => console.error('Expiry sweep failed:', err));
+  expireReadyOrders().catch(err => console.error('Ready order expiry sweep failed:', err));
+  expireUnpaidOrders().catch(err => console.error('Unpaid order expiry sweep failed:', err));
 };
 runExpirySweep();
 setInterval(runExpirySweep, 60 * 1000);

@@ -1,7 +1,8 @@
 const mysql = require('mysql2/promise');
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
-require('dotenv').config({ path: '../.env' });
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
@@ -120,8 +121,8 @@ async function seed() {
       menus[0].id = dbMenus[0].id;
     }
 
-    // 7. Create Orders, Order Splits, and Order Items
-    const [existingOrders] = await connection.execute('SELECT id FROM ORDERS WHERE buyer_user_id = ? LIMIT 1', [buyerId]);
+    // 7. Create Orders, Order Splits, Order Items, and Paid QRIS Payment
+    const [existingOrders] = await connection.execute('SELECT id, total_price FROM ORDERS WHERE buyer_user_id = ? LIMIT 1', [buyerId]);
     if (existingOrders.length === 0) {
       const orderId = uuidv4();
       const totalPrice = menus[0].price * 2; // Quantity 2 of first item
@@ -141,7 +142,13 @@ async function seed() {
         'INSERT INTO ORDER_ITEMS (id, order_split_id, menu_item_id, menu_name_snapshot, price_snapshot, quantity, notes) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [orderItemId, splitId, menus[0].id, menus[0].name, menus[0].price, 2, 'Pedas ya bang']
       );
-      console.log('Order and related items created');
+
+      await connection.execute(
+        `INSERT INTO PAYMENTS (id, order_id, method, status, amount, paid_at, verified_by)
+         VALUES (?, ?, 'qris', 'paid', ?, NOW(), ?)`,
+        [uuidv4(), orderId, totalPrice, adminId]
+      );
+      console.log('Order, payment, and related items created');
 
       // 8. Create Ratings
       const ratingId = uuidv4();
@@ -150,6 +157,17 @@ async function seed() {
         [ratingId, splitId, menus[0].id, 5, 'Enak banget nasgornya!']
       );
       console.log('Rating created');
+    } else {
+      const existingOrder = existingOrders[0];
+      const [existingPayment] = await connection.execute('SELECT id FROM PAYMENTS WHERE order_id = ? LIMIT 1', [existingOrder.id]);
+      if (existingPayment.length === 0) {
+        await connection.execute(
+          `INSERT INTO PAYMENTS (id, order_id, method, status, amount, paid_at, verified_by)
+           VALUES (?, ?, 'qris', 'paid', ?, NOW(), ?)`,
+          [uuidv4(), existingOrder.id, existingOrder.total_price, adminId]
+        );
+        console.log('Seeded missing paid payment record for existing sample order');
+      }
     }
 
     // 9. Create UMKM Application (Merged into APPLICATIONS)
