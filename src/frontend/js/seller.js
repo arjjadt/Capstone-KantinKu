@@ -1,7 +1,6 @@
 let currentSellerTab = 'dashboard';
 let currentQueueTab = 'active';
 let sellerSocket = null;
-let selectedQueue = new Set();
 let queueSort = 'asc'; // asc = oldest first, desc = newest first
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -243,7 +242,6 @@ function setQueueSort(value) {
 async function loadQueue() {
   const container = document.getElementById('queue-container');
   showLoading(container);
-  selectedQueue.clear();
   try {
     const endpoint = currentQueueTab === 'active' ? '/seller/queue' : '/seller/queue/history';
     const res = await fetchApi(endpoint);
@@ -263,65 +261,11 @@ async function loadQueue() {
         currentQueueTab === 'active' ? 'Tidak ada antrean aktif' : 'Belum ada riwayat pesanan',
         currentQueueTab === 'active' ? 'Pesanan lunas yang masuk akan tampil di sini.' : 'Pesanan yang telah selesai atau dibatalkan akan tercatat di sini.'
       );
-      updateQueueToolbar();
       return;
     }
-    container.innerHTML = splits.map(s => renderQueueCard(s, currentQueueTab === 'history')).join('');
-    updateQueueToolbar();
+    container.innerHTML = splits.map(s => renderQueueCard(s)).join('');
   } catch (e) {
     container.innerHTML = '<p class="text-sm text-error text-center py-8">Gagal memuat antrian</p>';
-  }
-}
-
-// ── Bulk Delete (Queue History) ────────────────
-function updateQueueToolbar() {
-  const toolbar = document.getElementById('queue-toolbar');
-  if (!toolbar) return;
-  const show = currentQueueTab === 'history' && document.querySelectorAll('.queue-checkbox').length > 0;
-  toolbar.classList.toggle('hidden', !show);
-  if (!show) return;
-
-  const btn = document.getElementById('delete-selected-queue-btn');
-  const count = selectedQueue.size;
-  btn.disabled = count === 0;
-  btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">delete</span> Hapus terpilih${count ? ` (${count})` : ''}`;
-
-  const all = document.getElementById('select-all-queue');
-  const boxes = document.querySelectorAll('.queue-checkbox');
-  all.checked = boxes.length > 0 && count === boxes.length;
-}
-
-function toggleQueueSelection(id, checked) {
-  if (checked) selectedQueue.add(id);
-  else selectedQueue.delete(id);
-  updateQueueToolbar();
-}
-
-function toggleSelectAllQueue(checked) {
-  document.querySelectorAll('.queue-checkbox').forEach(box => {
-    box.checked = checked;
-    if (checked) selectedQueue.add(box.dataset.splitId);
-    else selectedQueue.delete(box.dataset.splitId);
-  });
-  updateQueueToolbar();
-}
-
-async function deleteSelectedQueue() {
-  if (selectedQueue.size === 0) return;
-  if (!confirm(`Hapus ${selectedQueue.size} pesanan dari riwayat antrian? Tindakan ini tidak bisa dibatalkan.`)) return;
-
-  const btn = document.getElementById('delete-selected-queue-btn');
-  btn.disabled = true;
-  try {
-    const res = await fetchApi('/seller/queue/history', {
-      method: 'DELETE',
-      body: JSON.stringify({ splitIds: [...selectedQueue] })
-    });
-    showToast(`${res.data.deleted} pesanan dihapus dari riwayat`, 'success');
-    await loadQueue();
-  } catch (e) {
-    showToast(e.message || 'Gagal menghapus riwayat', 'error');
-    btn.disabled = false;
   }
 }
 
@@ -336,14 +280,13 @@ function formatDiningOption(option) {
   };
 }
 
-function renderQueueCard(split, selectable = false) {
+function renderQueueCard(split) {
   const isActive = ['pending', 'preparing', 'ready'].includes(split.status);
   const dining = formatDiningOption(split.dining_option);
   return `
     <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
       <div class="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
         <div class="flex items-center gap-3 min-w-0">
-          ${selectable ? `<input type="checkbox" class="queue-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest flex-shrink-0" data-split-id="${split.id}" ${selectedQueue.has(split.id) ? 'checked' : ''} onchange="toggleQueueSelection('${split.id}', this.checked)"/>` : ''}
           <div class="min-w-0">
             <p class="text-xl sm:text-2xl font-extrabold text-primary break-all tabular-nums">${split.queue_number}</p>
             <p class="text-xs text-on-surface-variant">${split.buyer_name || 'Pembeli'} · ${timeAgo(split.created_at)}</p>

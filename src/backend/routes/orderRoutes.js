@@ -10,7 +10,6 @@ router.use(authenticate, authorize('buyer'));
 router.post('/', orderController.checkout);
 router.post('/:id/payment-proof', uploadPayment.single('proof'), orderController.uploadPaymentProof);
 router.get('/', orderController.getMyOrders);
-router.delete('/history', orderController.deleteHistory);
 router.get('/splits/:splitId', orderController.getOrderSplitById);
 router.get('/:id', orderController.getOrderById);
 

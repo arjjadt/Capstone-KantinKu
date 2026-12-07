@@ -114,18 +114,6 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
             </select>
           </div>
         </div>
-        <div id="queue-toolbar" class="hidden mb-4 flex items-center justify-between bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm px-4 py-2.5">
-          <label class="flex items-center gap-2 text-sm font-medium text-on-surface cursor-pointer">
-            <input type="checkbox" id="select-all-queue" onchange="toggleSelectAllQueue(this.checked)"
-              class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
-            Pilih semua
-          </label>
-          <button id="delete-selected-queue-btn" onclick="deleteSelectedQueue()" disabled
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-error bg-error/10 hover:bg-error/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
-            <span class="material-symbols-outlined text-[18px]">delete</span>
-            Hapus terpilih
-          </button>
-        </div>
         <div id="queue-container" class="space-y-4"></div>
       </div>
 
