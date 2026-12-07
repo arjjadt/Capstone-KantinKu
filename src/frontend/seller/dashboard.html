@@ -22,7 +22,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 <body class="bg-surface-container-low min-h-screen font-sans">
 <div class="flex min-h-screen">
   <!-- Sidebar (Desktop) -->
-  <aside class="hidden md:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
+  <aside class="hidden lg:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
     <div class="p-6 border-b border-white/10">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-inverse-primary text-[28px]" style="font-variation-settings:'FILL' 1">restaurant</span>
@@ -55,9 +55,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   </aside>
 
   <!-- Main Content -->
-  <div class="flex-1 flex flex-col">
-    <!-- Mobile Top Nav -->
-    <header class="md:hidden sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Mobile & Tablet Top Nav -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
       <div class="px-4 h-14 flex items-center justify-between">
         <span class="text-lg font-bold text-primary">KantinKu Seller</span>
         <button onclick="logout()" class="p-2 text-error"><span class="material-symbols-outlined">logout</span></button>
@@ -105,10 +105,10 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <button onclick="switchQueueTab('active')" id="queue-tab-active" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-on-primary transition">Aktif</button>
           <button onclick="switchQueueTab('history')" id="queue-tab-history" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition">Riwayat</button>
-          <div class="ml-auto flex items-center gap-2">
-            <label for="queue-sort" class="text-xs font-medium text-on-surface-variant">Urutkan</label>
+          <div class="w-full sm:w-auto sm:ml-auto flex items-center gap-2">
+            <label for="queue-sort" class="text-xs font-medium text-on-surface-variant whitespace-nowrap">Urutkan</label>
             <select id="queue-sort" onchange="setQueueSort(this.value)"
-              class="px-3 py-1.5 rounded-lg border border-surface-container-highest bg-surface text-sm text-on-surface focus:ring-2 focus:ring-primary">
+              class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-surface-container-highest bg-surface text-sm text-on-surface focus:ring-2 focus:ring-primary">
               <option value="asc">Tanggal &amp; waktu terlama</option>
               <option value="desc">Tanggal &amp; waktu terbaru</option>
             </select>
@@ -151,8 +151,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
 <!-- Menu Modal -->
 <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
       <h3 id="menu-modal-title" class="font-bold text-on-surface">Tambah Menu</h3>
       <button onclick="closeMenuModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>

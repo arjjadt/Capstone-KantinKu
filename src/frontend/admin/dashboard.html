@@ -16,7 +16,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 <body class="bg-surface-container-low min-h-screen font-sans">
 <div class="flex min-h-screen">
   <!-- Sidebar -->
-  <aside class="hidden md:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
+  <aside class="hidden lg:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
     <div class="p-6 border-b border-white/10">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-inverse-primary text-[28px]" style="font-variation-settings:'FILL' 1">admin_panel_settings</span>
@@ -26,6 +26,10 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
     <nav class="flex-1 py-4 space-y-1 px-3">
       <button onclick="switchAdminTab('overview')" data-tab="overview" class="admin-tab active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5"><span class="material-symbols-outlined text-[20px]">dashboard</span>Overview</button>
+      <button onclick="switchAdminTab('payments')" data-tab="payments" class="admin-tab w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
+        <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>Verifikasi Pembayaran</span>
+        <span id="nav-payments-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-on-primary">0</span>
+      </button>
       <button onclick="switchAdminTab('umkm-apps')" data-tab="umkm-apps" class="admin-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5"><span class="material-symbols-outlined text-[20px]">domain_add</span>Pengajuan UMKM</button>
       <button onclick="switchAdminTab('stall-apps')" data-tab="stall-apps" class="admin-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5"><span class="material-symbols-outlined text-[20px]">add_business</span>Pengajuan Warung</button>
       <button onclick="switchAdminTab('users')" data-tab="users" class="admin-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5"><span class="material-symbols-outlined text-[20px]">group</span>Pengguna</button>
@@ -37,15 +41,19 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
   </aside>
 
-  <div class="flex-1 flex flex-col">
-    <!-- Mobile Nav -->
-    <header class="md:hidden sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Mobile & Tablet Nav -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
       <div class="px-4 h-14 flex items-center justify-between">
         <span class="text-lg font-bold text-primary">Admin Panel</span>
         <button onclick="logout()" class="p-2 text-error"><span class="material-symbols-outlined">logout</span></button>
       </div>
       <div class="flex overflow-x-auto gap-1 px-3 pb-2">
         <button onclick="switchAdminTab('overview')" data-tab="overview" class="admin-tab active whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent">Overview</button>
+        <button onclick="switchAdminTab('payments')" data-tab="payments" class="admin-tab whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent inline-flex items-center gap-1.5">
+          Pembayaran
+          <span id="mobile-payments-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-on-primary">0</span>
+        </button>
         <button onclick="switchAdminTab('umkm-apps')" data-tab="umkm-apps" class="admin-tab whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent">UMKM Apps</button>
         <button onclick="switchAdminTab('stall-apps')" data-tab="stall-apps" class="admin-tab whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent">Stall Apps</button>
         <button onclick="switchAdminTab('users')" data-tab="users" class="admin-tab whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent">Users</button>
@@ -54,8 +62,26 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
       </div>
     </header>
 
-    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto">
       <div id="tab-overview" class="admin-content"><div id="overview-content"></div></div>
+      <div id="tab-payments" class="admin-content hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-on-surface">Verifikasi Pembayaran QRIS</h2>
+            <p class="text-xs text-on-surface-variant">Konfirmasi pembayaran pembeli sebelum pesanan diteruskan ke dapur penjual</p>
+          </div>
+          <button onclick="loadPayments(currentPaymentFilter)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-surface-container-high hover:bg-surface-container transition">
+            <span class="material-symbols-outlined text-[16px]">refresh</span>Segarkan
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button onclick="loadPayments('pending')" id="pay-filter-pending" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary transition">Menunggu</button>
+          <button onclick="loadPayments('paid')" id="pay-filter-paid" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant transition">Lunas</button>
+          <button onclick="loadPayments('failed')" id="pay-filter-failed" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant transition">Ditolak / Expired</button>
+          <button onclick="loadPayments('all')" id="pay-filter-all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant transition">Semua</button>
+        </div>
+        <div id="payments-list" class="space-y-4"></div>
+      </div>
       <div id="tab-umkm-apps" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Pengajuan UMKM</h2><div id="umkm-apps-list" class="space-y-4"></div></div>
       <div id="tab-stall-apps" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Pengajuan Warung</h2><div id="stall-apps-list" class="space-y-4"></div></div>
       <div id="tab-users" class="admin-content hidden"><h2 class="text-xl font-bold text-on-surface mb-4">Manajemen Pengguna</h2><div id="users-list"></div></div>
@@ -79,8 +105,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
 <!-- Review Modal -->
 <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
       <h3 id="review-modal-title" class="font-bold text-on-surface">Review Pengajuan</h3>
       <button onclick="closeReviewModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>
@@ -173,7 +199,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
     <form id="create-seller-form" onsubmit="submitCreateSeller(event)" class="px-6 py-5 space-y-4">
       <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">Akun Seller</p>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-medium text-on-surface mb-1">Username *</label>
           <input id="cs-username" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
@@ -183,7 +209,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
           <input id="cs-fullname" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-medium text-on-surface mb-1">Email *</label>
           <input id="cs-email" type="email" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
@@ -199,7 +225,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
       </div>
 
       <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wide pt-2">Data Warung</p>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-medium text-on-surface mb-1">Nama Warung *</label>
           <input id="cs-stall-name" type="text" required class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary"/>
@@ -241,6 +267,48 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   </div>
 </div>
 
+<!-- Payment Proof Preview Modal -->
+<div id="payment-proof-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePaymentProofModal()">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="px-5 py-4 border-b border-surface-container flex items-center justify-between">
+      <div class="min-w-0">
+        <h3 class="font-bold text-on-surface text-sm truncate" id="proof-modal-title">Bukti Pembayaran</h3>
+        <p class="text-[11px] text-on-surface-variant" id="proof-modal-subtitle"></p>
+      </div>
+      <button onclick="closePaymentProofModal()" class="p-1.5 hover:bg-surface-container rounded-full flex-shrink-0"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1 bg-surface-container-low flex items-center justify-center">
+      <img id="proof-modal-img" src="" alt="Bukti transfer QRIS" class="max-w-full max-h-[65vh] object-contain rounded-xl shadow"/>
+    </div>
+    <div class="px-5 py-3 border-t border-surface-container flex justify-end">
+      <a id="proof-modal-open-link" href="#" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>Buka ukuran penuh
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Payment Modal -->
+<div id="payment-reject-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+      <h3 class="font-bold text-on-surface">Tolak Pembayaran</h3>
+      <button onclick="closeRejectPaymentModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form onsubmit="submitRejectPayment(event)" class="px-6 py-5 space-y-4">
+      <input type="hidden" id="reject-payment-id"/>
+      <p class="text-xs text-on-surface-variant">Pesanan dan seluruh antrean terkait akan dibatalkan otomatis. Tuliskan alasan penolakan agar pembeli mengetahui penyebabnya:</p>
+      <textarea id="reject-payment-reason" rows="3" required placeholder="Contoh: Nominal transfer tidak sesuai total pesanan / bukti transfer tidak terbaca"
+        class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-error resize-none"></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeRejectPaymentModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high transition">Batal</button>
+        <button type="submit" id="reject-payment-submit-btn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-error text-on-error hover:bg-on-error-container transition">Tolak &amp; Batalkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/api.js"></script>
 <script src="../js/admin.js"></script>

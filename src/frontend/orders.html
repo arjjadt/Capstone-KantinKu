@@ -63,8 +63,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
 <!-- Rating Modal -->
 <div id="rating-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
       <h3 class="font-bold text-on-surface">Beri Rating</h3>
       <button onclick="closeRatingModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>
@@ -85,6 +85,85 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">
         Kirim Rating
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- QRIS Payment & Upload Proof Modal -->
+<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="bg-surface rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+      <div>
+        <h3 class="font-bold text-on-surface text-base">Pembayaran QRIS KantinKu</h3>
+        <p id="pay-modal-order-id" class="text-[11px] text-on-surface-variant font-mono"></p>
+      </div>
+      <button onclick="closePaymentModal()" class="p-1.5 hover:bg-surface-container rounded-full transition">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-5 space-y-4 overflow-y-auto flex-1">
+      <!-- 30-Minute Deadline Info -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-amber-700 text-[20px] mt-0.5 flex-shrink-0">schedule</span>
+        <div class="text-xs text-amber-900">
+          <p class="font-semibold">Batas Waktu Pembayaran: 30 Menit</p>
+          <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold"></span></p>
+        </div>
+      </div>
+
+      <!-- Amount Summary -->
+      <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center">
+        <p class="text-xs text-on-surface-variant mb-1">Total Pembayaran ke Admin KantinKu</p>
+        <p id="pay-modal-amount" class="text-2xl font-bold text-primary">Rp 0</p>
+        <p id="pay-modal-stalls" class="text-[11px] text-on-surface-variant mt-1"></p>
+      </div>
+
+      <!-- Static Admin QRIS -->
+      <div class="bg-white rounded-2xl border border-surface-container-high p-3 flex flex-col items-center">
+        <img src="assets/qris-admin-kantinku.svg" alt="QRIS Admin KantinKu" class="w-full max-w-[260px] h-auto rounded-xl"/>
+      </div>
+
+      <!-- Existing Proof Indicator -->
+      <div id="pay-modal-existing-proof" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-2">
+        <p class="font-semibold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
+          Bukti bayar sudah diunggah — Menunggu Konfirmasi Admin
+        </p>
+        <img id="pay-modal-existing-img" src="" alt="Bukti pembayaran" class="w-full max-h-40 object-contain rounded-lg bg-white border border-blue-100"/>
+        <p class="text-[11px] text-blue-700">Jika salah unggah, Anda masih dapat mengganti bukti pembayaran di bawah sebelum diverifikasi Admin.</p>
+      </div>
+
+      <!-- Upload Form -->
+      <form id="payment-proof-form" onsubmit="handleUploadPaymentProof(event)" class="space-y-3">
+        <input type="hidden" id="pay-modal-order-input"/>
+        <div>
+          <label for="payment-proof-input" class="block text-xs font-semibold text-on-surface mb-1.5">Unggah Foto Bukti Transfer QRIS *</label>
+          <input id="payment-proof-input" type="file" accept="image/*" required
+            class="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-semibold file:cursor-pointer border border-surface-container-highest rounded-xl bg-surface p-1.5"/>
+        </div>
+        <div id="payment-proof-preview" class="hidden">
+          <p class="text-[11px] text-on-surface-variant mb-1">Pratinjau bukti baru:</p>
+          <img id="payment-proof-img" src="" alt="Pratinjau bukti transfer" class="w-full max-h-48 object-contain rounded-xl border border-surface-container-high bg-white"/>
+        </div>
+        <button type="submit" id="payment-proof-submit-btn"
+          class="w-full bg-primary hover:bg-on-primary-container text-on-primary font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">upload</span>
+          Kirim Bukti Pembayaran
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Buyer Proof Image Preview Modal -->
+<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
+  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="px-5 py-3.5 border-b border-surface-container flex items-center justify-between">
+      <h3 class="font-bold text-on-surface text-sm">Bukti Pembayaran</h3>
+      <button onclick="closeBuyerProofViewer()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="p-4 overflow-y-auto flex items-center justify-center bg-surface-container-low">
+      <img id="buyer-proof-viewer-img" src="" alt="Bukti pembayaran" class="max-w-full max-h-[72vh] object-contain rounded-xl"/>
     </div>
   </div>
 </div>

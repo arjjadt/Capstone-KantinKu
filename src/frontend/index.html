@@ -38,10 +38,15 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
     <div class="flex items-center gap-2">
       <!-- Cart -->
-      <button onclick="showToast('Pilih resto terlebih dahulu untuk melihat keranjang', 'info')" class="relative p-2 flex items-center justify-center hover:bg-surface-container rounded-full transition" title="Keranjang">
+      <button id="home-cart-btn" onclick="showToast('Pilih resto terlebih dahulu untuk melihat keranjang', 'info')" class="relative p-2 flex items-center justify-center hover:bg-surface-container rounded-full transition" title="Keranjang">
         <span class="material-symbols-outlined text-on-surface">shopping_cart</span>
         <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 w-5 h-5 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
       </button>
+      <!-- Guest Login Button -->
+      <a id="guest-login-btn" href="login.html" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary text-xs sm:text-sm font-semibold hover:bg-on-primary-container transition shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">login</span>
+        Masuk
+      </a>
       <!-- User Menu -->
       <div class="relative" id="user-menu-wrapper">
         <button id="user-menu-btn" class="flex items-center gap-2 p-1.5 hover:bg-surface-container rounded-full transition">

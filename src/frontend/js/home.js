@@ -1,9 +1,19 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  if (!requireAuth()) return;
+  const loggedIn = isLoggedIn();
+  const userMenuWrapper = document.getElementById('user-menu-wrapper');
+  const guestLoginBtn = document.getElementById('guest-login-btn');
+  const homeCartBtn = document.getElementById('home-cart-btn');
 
-  const user = getUser();
-  setupUserMenu(user);
-  updateCartBadge();
+  if (loggedIn) {
+    const user = getUser();
+    setupUserMenu(user);
+    updateCartBadge();
+  } else {
+    if (userMenuWrapper) userMenuWrapper.classList.add('hidden');
+    if (homeCartBtn) homeCartBtn.classList.add('hidden');
+    if (guestLoginBtn) guestLoginBtn.classList.remove('hidden');
+  }
+
   setupSearch();
   loadUmkms();
 });

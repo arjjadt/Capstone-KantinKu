@@ -23,6 +23,21 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </header>
 
 <main class="max-w-2xl mx-auto px-4 py-6 space-y-5">
+  <!-- Role Upgrade Notification Banner (buyer -> seller after Admin approval) -->
+  <div id="role-upgrade-banner" class="hidden bg-tertiary/10 border border-tertiary/30 rounded-2xl p-4 space-y-3">
+    <div class="flex items-start gap-3">
+      <span class="material-symbols-outlined text-tertiary text-[24px] mt-0.5 flex-shrink-0">verified</span>
+      <div>
+        <p class="text-sm font-bold text-tertiary">Selamat! Pengajuan Warung Anda Disetujui</p>
+        <p class="text-xs text-on-surface mt-0.5">Akun Anda sudah ditingkatkan menjadi <strong>Penjual (Seller)</strong>. Silakan login ulang agar sesi dan Dashboard Penjual Anda aktif.</p>
+      </div>
+    </div>
+    <button onclick="logout()" class="w-full bg-tertiary text-on-tertiary text-sm font-semibold py-2.5 rounded-xl hover:bg-on-tertiary-container transition flex items-center justify-center gap-1.5">
+      <span class="material-symbols-outlined text-[18px]">login</span>
+      Login Ulang Sekarang
+    </button>
+  </div>
+
   <!-- Avatar -->
   <div class="bg-surface rounded-2xl border border-surface-container-high p-6 text-center">
     <div class="relative inline-block">
