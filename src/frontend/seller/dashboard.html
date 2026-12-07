@@ -6,20 +6,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Inter","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
+<link rel="stylesheet" href="../css/polish.css"/>
 <style>
-  .tab-btn.active{color:#ab3500;border-color:#ab3500;background:rgba(171,53,0,.05)}
   .toggle-switch{position:relative;width:44px;height:24px;background:#e0e3e6;border-radius:12px;cursor:pointer;transition:background .3s}
   .toggle-switch.active{background:#006d3e}
   .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:white;border-radius:50%;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .toggle-switch.active::after{transform:translateX(20px)}
 </style>
 </head>
-<body class="bg-surface-container-low min-h-screen font-sans">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased">
 <div class="flex min-h-screen">
   <!-- Sidebar (Desktop) -->
   <aside class="hidden lg:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
@@ -62,7 +62,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         <span class="text-lg font-bold text-primary">KantinKu Seller</span>
         <button onclick="logout()" class="p-2 text-error"><span class="material-symbols-outlined">logout</span></button>
       </div>
-      <div class="flex overflow-x-auto gap-1 px-3 pb-2" id="mobile-tabs">
+      <div class="flex overflow-x-auto no-scrollbar gap-1 px-3 pb-2" id="mobile-tabs">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Dashboard</button>
         <button onclick="switchTab('catalog')" data-tab="catalog" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Katalog</button>
         <button onclick="switchTab('queue')" data-tab="queue" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Antrian</button>
@@ -114,7 +114,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
             </select>
           </div>
         </div>
-        <div id="queue-toolbar" class="hidden mb-4 flex items-center justify-between bg-surface rounded-xl border border-surface-container-high px-4 py-2.5">
+        <div id="queue-toolbar" class="hidden mb-4 flex items-center justify-between bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm px-4 py-2.5">
           <label class="flex items-center gap-2 text-sm font-medium text-on-surface cursor-pointer">
             <input type="checkbox" id="select-all-queue" onchange="toggleSelectAllQueue(this.checked)"
               class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
@@ -150,9 +150,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Menu Modal -->
-<div id="menu-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+<div id="menu-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <h3 id="menu-modal-title" class="font-bold text-on-surface">Tambah Menu</h3>
       <button onclick="closeMenuModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>

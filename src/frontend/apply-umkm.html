@@ -7,7 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -27,13 +27,14 @@
             "surface-container-high": "#e6e8eb", "surface-container-highest": "#e0e3e6",
             "inverse-surface": "#2d3133", "inverse-on-surface": "#eff1f4", "inverse-primary": "#ffb59d",
           },
-          fontFamily: { sans: ["Inter", "sans-serif"] },
+          fontFamily: { sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"] },
         },
       },
     }
   </script>
+  <link rel="stylesheet" href="css/polish.css"/>
 </head>
-<body class="bg-surface-container-low min-h-screen font-sans">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased">
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
     <div class="max-w-2xl mx-auto px-4 h-16 flex items-center gap-3">
@@ -56,7 +57,7 @@
 
     <form id="umkm-form" class="space-y-6">
       <!-- UMKM Info -->
-      <div class="bg-surface rounded-xl border border-surface-container-high p-6 space-y-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
         <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
           <span class="material-symbols-outlined text-primary">store</span>
           Informasi UMKM
@@ -89,7 +90,7 @@
       </div>
 
       <!-- Calon Penjual (5 minimum) -->
-      <div class="bg-surface rounded-xl border border-surface-container-high p-6 space-y-5">
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
             <span class="material-symbols-outlined text-primary">group</span>

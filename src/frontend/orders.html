@@ -6,23 +6,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Inter","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
+<link rel="stylesheet" href="css/polish.css"/>
 <style>
   .progress-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .3s}
-  .progress-dot.active{background:#006d3e;color:#fff}
+  .progress-dot.active{background:#006d3e;color:#fff;box-shadow:0 2px 6px rgba(0,109,62,.25)}
   .progress-dot.inactive{background:#e0e3e6;color:#8d7168}
   .progress-dot.cancelled{background:#ba1a1a;color:#fff}
-  .progress-line{height:3px;flex:1;transition:background .3s}
+  .progress-line{height:3px;flex:1;transition:background .3s;border-radius:9999px}
   .progress-line.active{background:#006d3e}
   .progress-line.inactive{background:#e0e3e6}
-  .code-digit{width:36px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:#f2f4f7;border-radius:8px;border:2px solid #e0e3e6}
+  .code-digit{width:38px;height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border-radius:10px}
 </style>
 </head>
-<body class="bg-surface-container-low min-h-screen font-sans pb-20">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased pb-20">
 <!-- Top Bar -->
 <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
   <div class="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
@@ -34,37 +35,40 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </header>
 
 <!-- Tabs -->
-<div class="sticky top-14 z-30 bg-surface border-b border-surface-container-high">
+<div class="sticky top-14 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-slate-200/80">
   <div class="max-w-3xl mx-auto px-4 flex">
     <button onclick="switchOrderTab('active')" id="tab-active" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-primary text-primary transition">Aktif</button>
     <button onclick="switchOrderTab('history')" id="tab-history" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition">Riwayat</button>
   </div>
 </div>
 
-<main class="max-w-3xl mx-auto px-4 py-4">
-  <div id="history-toolbar" class="hidden mb-3 flex items-center justify-between bg-surface rounded-xl border border-surface-container-high px-4 py-2.5">
+<main class="max-w-3xl mx-auto px-4 py-5">
+  <div id="history-toolbar" class="hidden mb-4 flex items-center justify-between bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm px-4 py-2.5">
     <label class="flex items-center gap-2 text-sm font-medium text-on-surface cursor-pointer">
       <input type="checkbox" id="select-all-history" onchange="toggleSelectAllHistory(this.checked)"
         class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
       Pilih semua
     </label>
     <button id="delete-selected-btn" onclick="deleteSelectedHistory()" disabled
-      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-error bg-error/10 hover:bg-error/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-error bg-error/10 hover:bg-error/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-[18px]">delete</span>
       Hapus terpilih
     </button>
   </div>
   <div id="orders-container" class="space-y-4"></div>
-  <div id="orders-empty" class="hidden text-center py-16">
-    <span class="material-symbols-outlined text-5xl text-outline-variant mb-3">receipt_long</span>
-    <p class="text-sm text-on-surface-variant">Belum ada pesanan</p>
+  <div id="orders-empty" class="hidden bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-14 px-6">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
+      <span class="material-symbols-outlined text-3xl text-outline">receipt_long</span>
+    </div>
+    <p class="text-sm font-bold text-on-surface mb-1">Belum ada pesanan</p>
+    <p class="text-xs text-on-surface-variant">Pesanan yang Anda buat akan muncul di sini.</p>
   </div>
 </main>
 
 <!-- Rating Modal -->
-<div id="rating-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+<div id="rating-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <h3 class="font-bold text-on-surface">Beri Rating</h3>
       <button onclick="closeRatingModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>
@@ -90,9 +94,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- QRIS Payment & Upload Proof Modal -->
-<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-  <div class="bg-surface rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="modal-panel bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl border border-slate-200/80 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <div>
         <h3 class="font-bold text-on-surface text-base">Pembayaran QRIS KantinKu</h3>
         <p id="pay-modal-order-id" class="text-[11px] text-on-surface-variant font-mono"></p>
@@ -103,23 +107,23 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
     <div class="p-5 space-y-4 overflow-y-auto flex-1">
       <!-- 30-Minute Deadline Info -->
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5">
+      <div class="bg-amber-50 border border-amber-200/90 rounded-xl p-3 flex items-start gap-2.5">
         <span class="material-symbols-outlined text-amber-700 text-[20px] mt-0.5 flex-shrink-0">schedule</span>
         <div class="text-xs text-amber-900">
           <p class="font-semibold">Batas Waktu Pembayaran: 30 Menit</p>
-          <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold"></span></p>
+          <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold tabular-nums"></span></p>
         </div>
       </div>
 
       <!-- Amount Summary -->
-      <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center">
+      <div class="bg-primary/5 border border-primary/20 rounded-2xl p-4 text-center">
         <p class="text-xs text-on-surface-variant mb-1">Total Pembayaran ke Admin KantinKu</p>
-        <p id="pay-modal-amount" class="text-2xl font-bold text-primary">Rp 0</p>
+        <p id="pay-modal-amount" class="text-2xl font-extrabold text-primary tabular-nums">Rp 0</p>
         <p id="pay-modal-stalls" class="text-[11px] text-on-surface-variant mt-1"></p>
       </div>
 
       <!-- Static Admin QRIS -->
-      <div class="bg-white rounded-2xl border border-surface-container-high p-3 flex flex-col items-center">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 flex flex-col items-center">
         <img src="assets/qris-admin-kantinku.svg" alt="QRIS Admin KantinKu" class="w-full max-w-[260px] h-auto rounded-xl"/>
       </div>
 
@@ -156,9 +160,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Buyer Proof Image Preview Modal -->
-<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-    <div class="px-5 py-3.5 border-b border-surface-container flex items-center justify-between">
+<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
+  <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
       <h3 class="font-bold text-on-surface text-sm">Bukti Pembayaran</h3>
       <button onclick="closeBuyerProofViewer()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>

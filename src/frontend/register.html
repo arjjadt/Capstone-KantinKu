@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
 tailwind.config = {
@@ -25,19 +25,20 @@ tailwind.config = {
       "surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6",
       "inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d",
     },
-    fontFamily: { sans: ["Inter","sans-serif"] },
+    fontFamily: { sans: ["Plus Jakarta Sans","system-ui","sans-serif"] },
   }},
 }
 </script>
+<link rel="stylesheet" href="css/polish.css"/>
 </head>
-<body class="bg-surface-container-low min-h-screen flex items-center justify-center p-4">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased flex items-center justify-center p-4">
 <!-- Background -->
 <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none opacity-20">
   <div class="absolute -top-[20%] -right-[10%] w-[70%] h-[70%] rounded-full bg-gradient-to-tr from-primary/30 to-tertiary-container/10 blur-[100px]"></div>
   <div class="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-gradient-to-tr from-secondary-container/20 to-primary-container/20 blur-[100px]"></div>
 </div>
 <!-- Card -->
-<main class="w-full max-w-[480px] bg-surface rounded-xl shadow-[0_20px_25px_rgba(0,78,137,0.15)] z-10 overflow-hidden relative">
+<main class="w-full max-w-[480px] bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(15,23,42,0.14)] z-10 overflow-hidden relative">
   <header class="pt-8 pb-5 px-8 text-center border-b border-surface-container">
     <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary-container/20 mb-3 text-primary">
       <span class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;">person_add</span>

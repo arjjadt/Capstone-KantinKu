@@ -6,21 +6,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Inter","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
+<link rel="stylesheet" href="css/polish.css"/>
 <style>
-  .card-hover:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(171,53,0,.12)}
-  .chip-active{background:#ab3500!important;color:#fff!important}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-  .animate-fadeUp{animation:fadeUp .5s ease forwards}
-  .skeleton{background:linear-gradient(90deg,#e6e8eb 25%,#f2f4f7 50%,#e6e8eb 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
-  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .chip-active{background:#ab3500!important;color:#fff!important;border-color:#ab3500!important}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .animate-fadeUp{animation:fadeUp .4s ease forwards}
 </style>
 </head>
-<body class="bg-surface-container-low min-h-screen font-sans pb-20">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased pb-20">
 <!-- Top Nav -->
 <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -55,7 +53,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
             <span id="user-initial" class="text-sm font-bold text-primary"></span>
           </div>
         </button>
-        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-surface rounded-xl shadow-xl border border-surface-container-high py-2 z-50">
+        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-surface-container-lowest rounded-2xl shadow-xl border border-slate-200/80 py-2 z-50">
           <div class="px-4 py-2 border-b border-surface-container">
             <p id="user-fullname" class="text-sm font-semibold text-on-surface"></p>
             <p id="user-role" class="text-xs text-on-surface-variant"></p>
@@ -107,10 +105,12 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   </div>
 
   <!-- Empty State -->
-  <div id="empty-state" class="hidden text-center py-16">
-    <span class="material-symbols-outlined text-6xl text-outline-variant mb-4">search_off</span>
-    <p class="text-lg font-semibold text-on-surface mb-1">Tidak ditemukan</p>
-    <p class="text-sm text-on-surface-variant">Coba ubah kata kunci atau filter pencarian</p>
+  <div id="empty-state" class="hidden bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-14 px-6">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
+      <span class="material-symbols-outlined text-3xl text-outline">search_off</span>
+    </div>
+    <p class="text-base font-bold text-on-surface mb-1">Tidak ditemukan</p>
+    <p class="text-xs sm:text-sm text-on-surface-variant">Coba ubah kata kunci atau filter pencarian</p>
   </div>
 </main>
 
