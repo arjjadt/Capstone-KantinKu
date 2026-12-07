@@ -15,16 +15,20 @@ const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Not an image! Please upload an image.'), false);
+    const err = new Error('Not an image! Please upload an image.');
+    err.statusCode = 400;
+    cb(err, false);
   }
 };
 
 const uploadAvatar = multer({ storage: storage('avatars'), fileFilter, limits: { fileSize: 20 * 1024 * 1024 } });
 const uploadMenu = multer({ storage: storage('menus'), fileFilter, limits: { fileSize: 20 * 1024 * 1024 } });
 const uploadUmkm = multer({ storage: storage('umkm'), fileFilter, limits: { fileSize: 20 * 1024 * 1024 } });
+const uploadPayment = multer({ storage: storage('payments'), fileFilter, limits: { fileSize: 10 * 1024 * 1024 } });
 
 module.exports = {
   uploadAvatar,
   uploadMenu,
-  uploadUmkm
+  uploadUmkm,
+  uploadPayment
 };

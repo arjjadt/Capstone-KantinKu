@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" role="img" aria-label="QRIS Statis Admin KantinKu">
+  <defs>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ab3500"/>
+      <stop offset="100%" stop-color="#ff6b35"/>
+    </linearGradient>
+  </defs>
+  <!-- Card Background -->
+  <rect x="4" y="4" width="352" height="432" rx="20" fill="#ffffff" stroke="#e0e3e6" stroke-width="2"/>
+  <!-- Top Accent Header -->
+  <path d="M4 24 Q4 4 24 4 L336 4 Q356 4 356 24 L356 78 L4 78 Z" fill="url(#headerGrad)"/>
+  <text x="24" y="36" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1.5">QRIS</text>
+  <text x="86" y="34" fill="#ffdbd0" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600">QR Code Standar Pembayaran Nasional</text>
+  <text x="24" y="60" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">KantinKu — Admin Kelompok 4</text>
+  <text x="336" y="60" text-anchor="end" fill="#ffdbd0" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600">FTIK Univ. Bakrie</text>
+
+  <!-- Merchant Meta -->
+  <text x="180" y="102" text-anchor="middle" fill="#191c1e" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">NMID: ID10260004KANTINKU (PLACEHOLDER)</text>
+  <text x="180" y="118" text-anchor="middle" fill="#594139" font-family="Inter, Arial, sans-serif" font-size="10">Pembayaran Terpusat — Diteruskan ke Warung Setelah Verifikasi</text>
+
+  <!-- QR Frame -->
+  <rect x="65" y="132" width="230" height="230" rx="14" fill="#f7f9fc" stroke="#e0e3e6" stroke-width="2"/>
+
+  <!-- Finder Patterns (Top-Left, Top-Right, Bottom-Left) -->
+  <g fill="#191c1e">
+    <!-- TL -->
+    <rect x="82" y="149" width="52" height="52" rx="4"/>
+    <rect x="90" y="157" width="36" height="36" rx="2" fill="#ffffff"/>
+    <rect x="98" y="165" width="20" height="20" rx="2"/>
+    <!-- TR -->
+    <rect x="226" y="149" width="52" height="52" rx="4"/>
+    <rect x="234" y="157" width="36" height="36" rx="2" fill="#ffffff"/>
+    <rect x="242" y="165" width="20" height="20" rx="2"/>
+    <!-- BL -->
+    <rect x="82" y="293" width="52" height="52" rx="4"/>
+    <rect x="90" y="301" width="36" height="36" rx="2" fill="#ffffff"/>
+    <rect x="98" y="309" width="20" height="20" rx="2"/>
+
+    <!-- Decorative QR Modules -->
+    <rect x="146" y="149" width="12" height="12" rx="2"/>
+    <rect x="166" y="149" width="12" height="12" rx="2"/>
+    <rect x="190" y="149" width="24" height="12" rx="2"/>
+    <rect x="146" y="169" width="24" height="12" rx="2"/>
+    <rect x="182" y="169" width="12" height="24" rx="2"/>
+    <rect x="202" y="169" width="12" height="12" rx="2"/>
+    <rect x="146" y="189" width="12" height="12" rx="2"/>
+    <rect x="202" y="189" width="12" height="24" rx="2"/>
+
+    <rect x="82" y="213" width="12" height="12" rx="2"/>
+    <rect x="102" y="213" width="24" height="12" rx="2"/>
+    <rect x="134" y="213" width="12" height="24" rx="2"/>
+    <rect x="226" y="213" width="24" height="12" rx="2"/>
+    <rect x="266" y="213" width="12" height="24" rx="2"/>
+
+    <rect x="82" y="237" width="24" height="12" rx="2"/>
+    <rect x="114" y="237" width="12" height="24" rx="2"/>
+    <rect x="226" y="237" width="12" height="12" rx="2"/>
+    <rect x="246" y="237" width="12" height="24" rx="2"/>
+
+    <rect x="82" y="261" width="12" height="20" rx="2"/>
+    <rect x="102" y="269" width="24" height="12" rx="2"/>
+    <rect x="134" y="261" width="12" height="20" rx="2"/>
+    <rect x="226" y="261" width="12" height="20" rx="2"/>
+    <rect x="266" y="261" width="12" height="12" rx="2"/>
+
+    <rect x="146" y="293" width="24" height="12" rx="2"/>
+    <rect x="182" y="293" width="12" height="24" rx="2"/>
+    <rect x="206" y="293" width="24" height="12" rx="2"/>
+    <rect x="242" y="293" width="12" height="12" rx="2"/>
+    <rect x="266" y="293" width="12" height="24" rx="2"/>
+
+    <rect x="146" y="313" width="12" height="32" rx="2"/>
+    <rect x="166" y="321" width="12" height="24" rx="2"/>
+    <rect x="190" y="325" width="24" height="20" rx="2"/>
+    <rect x="226" y="313" width="24" height="12" rx="2"/>
+    <rect x="226" y="333" width="12" height="12" rx="2"/>
+    <rect x="250" y="325" width="28" height="20" rx="2"/>
+  </g>
+
+  <!-- Center Badge -->
+  <rect x="150" y="220" width="60" height="54" rx="10" fill="#ab3500"/>
+  <text x="180" y="246" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="800">KANTIN</text>
+  <text x="180" y="262" text-anchor="middle" fill="#ffdbd0" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="800">KU</text>
+
+  <!-- Footer Note -->
+  <rect x="24" y="378" width="312" height="42" rx="10" fill="#f2f4f7"/>
+  <text x="180" y="396" text-anchor="middle" fill="#191c1e" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600">Scan via GoPay / OVO / DANA / ShopeePay / Mobile Banking</text>
+  <text x="180" y="411" text-anchor="middle" fill="#594139" font-family="Inter, Arial, sans-serif" font-size="9.5">Ganti file assets/qris-admin-kantinku.svg dengan QRIS asli Admin</text>
+</svg>

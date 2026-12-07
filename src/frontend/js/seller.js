@@ -335,15 +335,18 @@ function renderQueueCard(split, selectable = false) {
   const dining = formatDiningOption(split.dining_option);
   return `
     <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden shadow-sm">
-      <div class="px-5 py-4 flex items-center justify-between border-b border-surface-container">
-        <div class="flex items-center gap-3">
-          ${selectable ? `<input type="checkbox" class="queue-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest" data-split-id="${split.id}" ${selectedQueue.has(split.id) ? 'checked' : ''} onchange="toggleQueueSelection('${split.id}', this.checked)"/>` : ''}
-          <div>
-            <p class="text-2xl font-bold text-primary">${split.queue_number}</p>
+      <div class="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface-container">
+        <div class="flex items-center gap-3 min-w-0">
+          ${selectable ? `<input type="checkbox" class="queue-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest flex-shrink-0" data-split-id="${split.id}" ${selectedQueue.has(split.id) ? 'checked' : ''} onchange="toggleQueueSelection('${split.id}', this.checked)"/>` : ''}
+          <div class="min-w-0">
+            <p class="text-xl sm:text-2xl font-bold text-primary break-all">${split.queue_number}</p>
             <p class="text-xs text-on-surface-variant">${split.buyer_name || 'Pembeli'} · ${timeAgo(split.created_at)}</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+            <span class="material-symbols-outlined text-[12px]">verified</span>Lunas QRIS
+          </span>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dining.badgeClass}">
             <span class="material-symbols-outlined text-[12px] align-middle">${dining.icon}</span>
             ${dining.label}
@@ -351,16 +354,16 @@ function renderQueueCard(split, selectable = false) {
           ${getStatusBadge(split.status)}
         </div>
       </div>
-      <div class="px-5 py-3 space-y-1.5">
+      <div class="px-4 sm:px-5 py-3 space-y-1.5">
         ${(split.items || []).map(item => `
-          <div class="flex justify-between text-sm">
+          <div class="flex justify-between gap-2 text-sm">
             <span class="text-on-surface">${item.menu_name_snapshot} ×${item.quantity}</span>
-            <span class="font-medium">${formatRupiah(item.price_snapshot * item.quantity)}</span>
+            <span class="font-medium whitespace-nowrap">${formatRupiah(item.price_snapshot * item.quantity)}</span>
           </div>
           ${item.notes ? `<div class="flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800"><span class="material-symbols-outlined text-[14px] mt-0.5">sticky_note_2</span><span class="font-medium">${item.notes}</span></div>` : ''}
         `).join('')}
       </div>
-      <div class="px-5 py-3 border-t border-surface-container flex justify-between items-center">
+      <div class="px-4 sm:px-5 py-3 border-t border-surface-container flex flex-wrap justify-between items-center gap-2">
         <span class="font-bold text-primary text-sm">${formatRupiah(split.subtotal)}</span>
         ${isActive ? renderQueueActions(split) : ''}
         ${!isActive && split.status === 'completed' ? `<button onclick="printInvoice('${split.id}')" class="px-3 py-1.5 border border-surface-variant text-on-surface-variant text-xs font-semibold rounded-lg hover:bg-surface-container transition flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">receipt_long</span> Cetak Struk</button>` : ''}
@@ -458,6 +461,7 @@ async function printInvoice(splitId) {
           <div class="divider"></div>
           <div>Tanggal: ${new Date(data.created_at).toLocaleString('id-ID')}</div>
           <div>Tipe: ${formatDiningOption(data.dining_option).label}</div>
+          <div>Pembayaran: LUNAS (QRIS Admin)</div>
           <div class="divider"></div>
           ${itemsHtml}
           <div class="divider"></div>

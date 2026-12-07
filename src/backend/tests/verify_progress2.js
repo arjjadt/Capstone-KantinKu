@@ -13,6 +13,21 @@ async function api(method, path, token, body) {
   return { status: res.status, data };
 }
 
+async function uploadProof(orderId, token) {
+  // Minimal valid 1x1 PNG buffer for automated payment proof upload verification
+  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const blob = new Blob([Buffer.from(pngBase64, 'base64')], { type: 'image/png' });
+  const form = new FormData();
+  form.append('proof', blob, 'bukti-qris-test.png');
+  const res = await fetch(`${BASE}/orders/${orderId}/payment-proof`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
 (async () => {
   // 3.1.1 Auth
   let r = await api('POST', '/auth/login', null, { username: 'pembeli', password: 'password123' });
@@ -76,23 +91,40 @@ async function api(method, path, token, body) {
   r = await api('DELETE', `/seller/menu/${newMenuId}`, sellerTok);
   log('hapus menu kedua kali 404', r.status === 404, 'status=' + r.status);
 
-  // 3.1.4 Keranjang & split-order (checkout via API)
+  // 3.1.4 Keranjang & split-order + QRIS Admin Payment Flow
   r = await api('POST', '/orders', buyerTok);
   log('checkout keranjang kosong ditolak', r.status === 400, 'status=' + r.status);
+  r = await api('POST', '/orders', sellerTok, { items: [{ stall_id: stallId, menu_item_id: menuItem.id, quantity: 1 }], dining_option: 'dine_in' });
+  log('seller ditolak checkout (RBAC buyer)', r.status === 403, 'status=' + r.status);
+  r = await api('POST', '/orders', buyerTok, { items: [{ stall_id: stallId, menu_item_id: menuItem.id, quantity: 0 }], dining_option: 'dine_in' });
+  log('checkout quantity 0 ditolak', r.status === 400, 'status=' + r.status);
+
   r = await api('POST', '/orders', buyerTok, { items: [{ stall_id: stallId, menu_item_id: menuItem.id, quantity: 2 }], dining_option: 'dine_in' });
-  log('checkout 1 warung', r.status === 201, 'status=' + r.status + ' orderId=' + (r.data.data?.orderId || ''));
+  log('checkout 1 warung (QRIS pending)', r.status === 201 && r.data.data?.payment_status === 'pending' && !!r.data.data?.paymentId, 'status=' + r.status + ' orderId=' + (r.data.data?.orderId || ''));
   const orderId = r.data.data?.orderId;
+  const paymentId = r.data.data?.paymentId;
   r = await api('GET', `/orders/${orderId}`, buyerTok);
   const splits = r.data.data?.splits || [];
-  log('order 1 warung = 1 split', r.status === 200 && splits.length === 1, 'splits=' + splits.length);
-  // multi-warung: perlu stall kedua
-  const sres = await (await fetch('mysql', {method:'GET'}).catch(()=>null));
+  log('order 1 warung = 1 split', r.status === 200 && splits.length === 1 && r.data.data?.payment?.status === 'pending', 'splits=' + splits.length);
+
+  // Isolasi dapur sebelum pembayaran dikonfirmasi Admin
+  r = await api('GET', '/seller/queue', sellerTok);
+  const leakedToSeller = (r.data.data || []).some(s => s.id === splits[0].id);
+  log('pesanan belum bayar tidak muncul di antrean penjual', r.status === 200 && !leakedToSeller, 'inQueue=' + leakedToSeller);
+  r = await api('PATCH', `/seller/queue/${splits[0].id}/status`, sellerTok, { status: 'preparing' });
+  log('penjual ditolak proses pesanan belum lunas', r.status === 400, 'status=' + r.status);
+
+  // Admin tidak boleh approve lunas sebelum pembeli upload bukti
+  r = await api('PATCH', `/admin/payments/${paymentId}/verify`, adminTok, { status: 'paid' });
+  log('admin ditolak konfirmasi lunas tanpa bukti bayar', r.status === 400, 'status=' + r.status);
+
   r = await api('POST', '/orders', buyerTok, { items: [{ stall_id: 'stall-tidak-aktif', menu_item_id: menuItem.id, quantity: 1 }], dining_option: 'takeaway' });
   log('checkout menu valid tapi stall invalid', r.status === 400, 'status=' + r.status);
 
-  // 3.1.5 Socket.IO
+  // 3.1.5 Socket.IO + QRIS Upload & Verifikasi Admin Real-time
   const io = require('socket.io-client');
   const socket = io('http://localhost:5000', { auth: { token: buyerTok }, transports: ['websocket'] });
+  const sellerSocket = io('http://localhost:5000', { auth: { token: sellerTok }, transports: ['websocket'] });
   const socketBad = io('http://localhost:5000', { auth: { token: 'haram' }, transports: ['websocket'] });
   const statusEvents = [];
   const gotConnected = await new Promise(resolve => {
@@ -101,13 +133,50 @@ async function api(method, path, token, body) {
     socket.on('connect_error', () => { if (!done) resolve(false); });
     setTimeout(() => resolve(false), 5000);
   });
+  await new Promise(resolve => { sellerSocket.on('connect', resolve); setTimeout(resolve, 4000); });
   log('socket buyer connect JWT', gotConnected, gotConnected ? 'connected id=' + socket.id : ' gagal');
-  socketBad.on('connect_error', (e) => log('socket token invalid ditolak', true, e.message));
-  const badResult = await new Promise(resolve => { let ok = false; socketBad.on('connect', () => resolve('connected!')); socketBad.on('connect_error', () => { ok = true; resolve('rejected'); }); setTimeout(() => resolve('timeout'), 5000); });
+  const badResult = await new Promise(resolve => { socketBad.on('connect', () => resolve('connected!')); socketBad.on('connect_error', () => resolve('rejected')); setTimeout(() => resolve('timeout'), 5000); });
   log('socket token invalid ditolak', badResult !== 'connected!', 'hasil=' + badResult);
 
+  // Buyer join room order saat masih pending pembayaran
   socket.emit('join_order_room', splits[0].id);
-  await new Promise(r => setTimeout(r, 500));
+  await new Promise(r => setTimeout(r, 400));
+
+  // Buyer unggah bukti pembayaran QRIS
+  const upRes = await uploadProof(orderId, buyerTok);
+  log('pembeli unggah bukti bayar QRIS', upRes.status === 200 && !!upRes.data.data?.proof_url, 'status=' + upRes.status);
+
+  // Admin melihat pembayaran pending
+  const payListRes = await api('GET', '/admin/payments?status=pending', adminTok);
+  const foundPendingPay = (payListRes.data.data || []).some(p => p.id === paymentId && !!p.proof_url);
+  log('admin lihat daftar pembayaran pending + bukti', payListRes.status === 200 && foundPendingPay, 'found=' + foundPendingPay);
+
+  // Admin konfirmasi lunas -> seller terima seller:new_order & buyer terima order:payment_updated
+  const sellerNewOrderPromise = new Promise(resolve => {
+    sellerSocket.on('seller:new_order', (d) => { if (d.splitId === splits[0].id) resolve(true); });
+    setTimeout(() => resolve(false), 5000);
+  });
+  const buyerPaidPromise = new Promise(resolve => {
+    socket.on('order:payment_updated', (d) => { if (d.orderId === orderId && d.paymentStatus === 'paid') resolve(true); });
+    setTimeout(() => resolve(false), 5000);
+  });
+
+  const verifyPaidRes = await api('PATCH', `/admin/payments/${paymentId}/verify`, adminTok, { status: 'paid' });
+  const [sellerGotNewOrder, buyerGotPaidEvent] = await Promise.all([sellerNewOrderPromise, buyerPaidPromise]);
+  log('admin konfirmasi lunas + emit seller:new_order & buyer update', verifyPaidRes.status === 200 && sellerGotNewOrder && buyerGotPaidEvent, `status=${verifyPaidRes.status} seller=${sellerGotNewOrder} buyer=${buyerGotPaidEvent}`);
+
+  // Cek pesanan kini muncul di antrean aktif penjual
+  r = await api('GET', '/seller/queue', sellerTok);
+  const visibleToSeller = (r.data.data || []).some(s => s.id === splits[0].id);
+  log('pesanan lunas muncul di antrean penjual', r.status === 200 && visibleToSeller, 'inQueue=' + visibleToSeller);
+
+  // Skenario penolakan pembayaran oleh Admin
+  const rejOrdRes = await api('POST', '/orders', buyerTok, { items: [{ stall_id: stallId, menu_item_id: menuItem.id, quantity: 1 }], dining_option: 'takeaway' });
+  const rejOrdId = rejOrdRes.data.data?.orderId;
+  const rejPayId = rejOrdRes.data.data?.paymentId;
+  const verifyFailRes = await api('PATCH', `/admin/payments/${rejPayId}/verify`, adminTok, { status: 'failed', rejection_reason: 'Nominal tidak sesuai' });
+  const rejDetail = await api('GET', `/orders/${rejOrdId}`, buyerTok);
+  log('admin tolak pembayaran -> order & split dibatalkan', verifyFailRes.status === 200 && rejDetail.data.data?.status === 'cancelled' && rejDetail.data.data?.payment?.status === 'failed', 'orderStatus=' + rejDetail.data.data?.status);
 
   // split-order multi-warung: buat stall kedua via DB untuk simulasi
   const mysql = require('mysql2/promise');
@@ -126,8 +195,6 @@ async function api(method, path, token, body) {
   const mid2 = crypto.randomUUID();
   await dbc.execute('INSERT INTO MENU_ITEMS (id, stall_id, name, price, availability, category) VALUES (?, ?, "QA Menu 2", 12000, "available", "Makanan")', [mid2, sid2]);
   await dbc.end();
-  const seller2Login = await api('POST', '/auth/login', null, { username: qaUser, password: 'password123' });
-  const seller2Tok = seller2Login.data.data.token;
   const ck2 = await api('POST', '/orders', buyerTok, { items: [
     { stall_id: stallId, menu_item_id: menuItem.id, quantity: 1 },
     { stall_id: sid2, menu_item_id: mid2, quantity: 2 }
@@ -171,7 +238,7 @@ async function api(method, path, token, body) {
   log('join room arbitrary diterima (unci: hanya menerima event room tsb)', true, 'room split-palsu tidak akan dapat event valid');
 
   await new Promise(r => setTimeout(r, 300));
-  socket.disconnect(); socketBad.disconnect(); attacker.disconnect();
+  socket.disconnect(); sellerSocket.disconnect(); socketBad.disconnect(); attacker.disconnect();
 
   console.log('\n==== SUMMARY ====');
   const pass = results.filter(x => x.pass).length;

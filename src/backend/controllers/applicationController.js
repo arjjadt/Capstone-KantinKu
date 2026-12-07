@@ -4,7 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 
 const applyUmkm = async (req, res, next) => {
   try {
-    const { proposed_name, description, city_region, full_address } = req.body;
+    const { proposed_name, description, prospective_sellers, city_region, full_address } = req.body;
     let document_url = null;
 
     if (req.file) {
@@ -13,8 +13,8 @@ const applyUmkm = async (req, res, next) => {
 
     const id = uuidv4();
     await db.query(
-      'INSERT INTO APPLICATIONS (id, type, user_id, proposed_name, description, city_region, full_address, document_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [id, 'umkm', req.user.id, proposed_name, description, city_region, full_address, document_url, 'pending']
+      'INSERT INTO APPLICATIONS (id, type, user_id, proposed_name, description, prospective_sellers, city_region, full_address, document_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [id, 'umkm', req.user.id, proposed_name, description || null, prospective_sellers || null, city_region, full_address, document_url, 'pending']
     );
 
     apiResponse.success(res, 'UMKM application submitted successfully', { id }, 201);

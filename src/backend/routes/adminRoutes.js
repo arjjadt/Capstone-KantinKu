@@ -31,4 +31,7 @@ router.patch('/applications/stall/:id/review', adminController.reviewStallApp);
 router.delete('/ratings/:id', adminController.deleteRating);
 router.get('/metrics', adminController.getMetrics);
 
+router.get('/payments', adminController.getPayments);
+router.patch('/payments/:id/verify', adminController.verifyPayment);
+
 module.exports = router;

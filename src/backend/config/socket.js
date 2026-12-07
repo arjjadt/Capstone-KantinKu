@@ -37,6 +37,12 @@ module.exports = {
         console.log(`Seller joined room: stall_${socket.user.stallId}`);
       }
 
+      // If user is admin, join admin notification room for payment verifications
+      if (socket.user.role === 'admin') {
+        socket.join('admin_room');
+        console.log(`Admin ${socket.user.id} joined room: admin_room`);
+      }
+
       // Join room for specific order tracking (buyer tracking their order)
       // Validasi kepemilikan: buyer pemilik order atau seller pemilik stall terkait
       socket.on('join_order_room', async (splitId) => {

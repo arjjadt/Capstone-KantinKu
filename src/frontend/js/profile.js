@@ -15,6 +15,7 @@ async function loadProfile() {
   try {
     const res = await fetchApi('/auth/me');
     const user = res.data;
+    const cachedUser = getUser();
 
     document.getElementById('p-username').value = user.username || '';
     document.getElementById('p-email').value = user.email || '';
@@ -28,6 +29,18 @@ async function loadProfile() {
 
     nameDisplay.textContent = user.full_name || user.username;
     roleDisplay.textContent = user.role === 'seller' ? 'Penjual' : user.role === 'admin' ? 'Admin' : 'Pembeli';
+
+    // Hide "Daftar Warung" when live DB role is already seller
+    if (user.role === 'seller') {
+      const link = document.getElementById('apply-stall-link');
+      if (link) link.style.display = 'none';
+    }
+
+    // Detect stale buyer session after Admin upgraded account to seller
+    if (user.role === 'seller' && cachedUser && cachedUser.role !== 'seller') {
+      const banner = document.getElementById('role-upgrade-banner');
+      if (banner) banner.classList.remove('hidden');
+    }
 
     if (user.avatar_url) {
       avatar.src = user.avatar_url.startsWith('http') ? user.avatar_url : `${API_BASE_URL.replace('/api','')}${user.avatar_url}`;
@@ -161,15 +174,31 @@ async function loadMyApplications() {
           ${getStatusBadge(app.status)}
         </div>
       `),
-      ...stallApps.map(app => `
-        <div class="flex items-center justify-between p-3 bg-surface-container-low rounded-xl">
-          <div>
-            <p class="text-sm font-medium text-on-surface">${app.proposed_name}</p>
-            <p class="text-[11px] text-on-surface-variant">Warung · ${formatDate(app.created_at)}</p>
+      ...stallApps.map(app => {
+        const cachedUser = getUser();
+        const needsRelogin = app.status === 'approved' && cachedUser && cachedUser.role !== 'seller';
+        if (needsRelogin) {
+          const banner = document.getElementById('role-upgrade-banner');
+          if (banner) banner.classList.remove('hidden');
+        }
+        return `
+        <div class="p-3 bg-surface-container-low rounded-xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-medium text-on-surface">${app.proposed_name}</p>
+              <p class="text-[11px] text-on-surface-variant">Warung · ${formatDate(app.created_at)}</p>
+            </div>
+            ${getStatusBadge(app.status)}
           </div>
-          ${getStatusBadge(app.status)}
+          ${needsRelogin ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-container text-xs text-tertiary">
+            <span>Warung disetujui! Login ulang untuk membuka Dashboard Penjual.</span>
+            <button onclick="logout()" class="px-3 py-1 rounded-lg bg-tertiary text-on-tertiary font-semibold hover:bg-on-tertiary-container transition">Login Ulang</button>
+          </div>
+          ` : ''}
         </div>
-      `)
+      `;
+      })
     ].join('');
   } catch (error) {
     container.innerHTML = '<p class="text-xs text-error">Gagal memuat pengajuan</p>';

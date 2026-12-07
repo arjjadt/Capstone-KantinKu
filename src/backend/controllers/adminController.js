@@ -2,12 +2,19 @@ const db = require('../config/database');
 const apiResponse = require('../utils/apiResponse');
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
+const socketConfig = require('../config/socket');
+const { expireUnpaidOrders } = require('../utils/expireReadyOrders');
 
 const getStats = async (req, res, next) => {
   try {
     const [userRows] = await db.query('SELECT COUNT(*) as count FROM USERS');
     const [stallRows] = await db.query("SELECT COUNT(*) as count FROM STALLS WHERE status = 'approved'");
-    const [txRows] = await db.query("SELECT COALESCE(SUM(subtotal), 0) as total FROM ORDER_SPLITS WHERE status = 'completed'");
+    const [txRows] = await db.query(
+      `SELECT COALESCE(SUM(os.subtotal), 0) as total
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE os.status = 'completed' AND p.status = 'paid'`
+    );
 
     apiResponse.success(res, 'Admin stats retrieved', {
       total_users: userRows[0].count,
@@ -132,7 +139,13 @@ const deleteStall = async (req, res, next) => {
 
 const getUmkmApps = async (req, res, next) => {
   try {
-    const [apps] = await db.query('SELECT * FROM APPLICATIONS WHERE type = "umkm"');
+    const [apps] = await db.query(
+      `SELECT a.*, u.full_name AS applicant_name, u.username AS applicant_username
+       FROM APPLICATIONS a
+       LEFT JOIN USERS u ON a.user_id = u.id
+       WHERE a.type = 'umkm'
+       ORDER BY a.created_at DESC`
+    );
     apiResponse.success(res, 'UMKM applications retrieved', apps);
   } catch (error) {
     next(error);
@@ -189,7 +202,14 @@ const reviewUmkmApp = async (req, res, next) => {
 
 const getStallApps = async (req, res, next) => {
   try {
-    const [apps] = await db.query('SELECT * FROM APPLICATIONS WHERE type = "stall"');
+    const [apps] = await db.query(
+      `SELECT a.*, u.full_name AS applicant_name, ul.name AS umkm_name
+       FROM APPLICATIONS a
+       LEFT JOIN USERS u ON a.user_id = u.id
+       LEFT JOIN UMKM_LOCATIONS ul ON a.umkm_location_id = ul.id
+       WHERE a.type = 'stall'
+       ORDER BY a.created_at DESC`
+    );
     apiResponse.success(res, 'Stall applications retrieved', apps);
   } catch (error) {
     next(error);
@@ -262,6 +282,8 @@ const deleteRating = async (req, res, next) => {
 
 const getMetrics = async (req, res, next) => {
   try {
+    await expireUnpaidOrders();
+
     const { period } = req.query; // daily, weekly, monthly
     
     let dateFilter = '';
@@ -269,27 +291,51 @@ const getMetrics = async (req, res, next) => {
     else if (period === 'weekly') dateFilter = 'AND os.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
     else if (period === 'monthly') dateFilter = 'AND os.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
 
-    // Total orders + completed + cancelled
-    const [totalOrders] = await db.query(`SELECT COUNT(*) as total FROM ORDER_SPLITS os WHERE 1=1 ${dateFilter}`);
-    const [completedOrders] = await db.query(`SELECT COUNT(*) as total FROM ORDER_SPLITS os WHERE status = 'completed' ${dateFilter}`);
-    const [cancelledOrders] = await db.query(`SELECT COUNT(*) as total FROM ORDER_SPLITS os WHERE status = 'cancelled' ${dateFilter}`);
-    const [totalRevenue] = await db.query(`SELECT COALESCE(SUM(subtotal), 0) as total FROM ORDER_SPLITS os WHERE status = 'completed' ${dateFilter}`);
+    // Only count orders with verified paid QRIS payments
+    const [totalOrders] = await db.query(
+      `SELECT COUNT(*) as total
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE p.status = 'paid' ${dateFilter}`
+    );
+    const [completedOrders] = await db.query(
+      `SELECT COUNT(*) as total
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE p.status = 'paid' AND os.status = 'completed' ${dateFilter}`
+    );
+    const [cancelledOrders] = await db.query(
+      `SELECT COUNT(*) as total
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE p.status = 'paid' AND os.status = 'cancelled' ${dateFilter}`
+    );
+    const [totalRevenue] = await db.query(
+      `SELECT COALESCE(SUM(os.subtotal), 0) as total
+       FROM ORDER_SPLITS os
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE p.status = 'paid' AND os.status = 'completed' ${dateFilter}`
+    );
 
     // Active UMKM count
-    const [activeUmkm] = await db.query('SELECT COUNT(*) as total FROM UMKM_LOCATIONS WHERE status = "approved"');
+    const [activeUmkm] = await db.query("SELECT COUNT(*) as total FROM UMKM_LOCATIONS WHERE status = 'approved'");
     
-    // Pending applications
-    const [pendingUmkmApps] = await db.query('SELECT COUNT(*) as total FROM APPLICATIONS WHERE type = "umkm" AND status = "pending"');
-    const [pendingStallApps] = await db.query('SELECT COUNT(*) as total FROM APPLICATIONS WHERE type = "stall" AND status = "pending"');
+    // Pending applications & pending QRIS payments
+    const [pendingUmkmApps] = await db.query("SELECT COUNT(*) as total FROM APPLICATIONS WHERE type = 'umkm' AND status = 'pending'");
+    const [pendingStallApps] = await db.query("SELECT COUNT(*) as total FROM APPLICATIONS WHERE type = 'stall' AND status = 'pending'");
+    const [pendingPayments] = await db.query("SELECT COUNT(*) as total FROM PAYMENTS WHERE status = 'pending'");
 
-    // Calculate error rate (cancelled / total)
+    // Calculate error rate (cancelled paid orders / total paid orders)
     const total = totalOrders[0].total || 1;
     const errorRate = ((cancelledOrders[0].total / total) * 100).toFixed(1);
 
-    // Recent orders for activity
+    // Recent paid orders for activity
     const [recentOrders] = await db.query(
       `SELECT os.id, os.queue_number, os.status, os.created_at, s.name as stall_name
-       FROM ORDER_SPLITS os JOIN STALLS s ON os.stall_id = s.id
+       FROM ORDER_SPLITS os
+       JOIN STALLS s ON os.stall_id = s.id
+       JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE p.status = 'paid'
        ORDER BY os.created_at DESC LIMIT 10`
     );
 
@@ -301,11 +347,212 @@ const getMetrics = async (req, res, next) => {
       active_umkm: activeUmkm[0].total,
       pending_umkm_applications: pendingUmkmApps[0].total,
       pending_stall_applications: pendingStallApps[0].total,
+      pending_payments: pendingPayments[0].total,
       error_rate: parseFloat(errorRate),
       recent_orders: recentOrders
     });
   } catch (error) {
     next(error);
+  }
+};
+
+const getPayments = async (req, res, next) => {
+  try {
+    await expireUnpaidOrders();
+
+    const { status } = req.query;
+    const allowedStatuses = ['pending', 'paid', 'failed', 'refunded'];
+    let whereClause = '';
+    const params = [];
+
+    if (status && allowedStatuses.includes(status)) {
+      whereClause = 'WHERE p.status = ?';
+      params.push(status);
+    }
+
+    const [payments] = await db.query(
+      `SELECT p.*, o.status AS order_status, o.total_price AS order_total, o.created_at AS order_created_at,
+              buyer.full_name AS buyer_name, buyer.username AS buyer_username,
+              verifier.full_name AS verified_by_name
+       FROM PAYMENTS p
+       JOIN ORDERS o ON p.order_id = o.id
+       LEFT JOIN USERS buyer ON o.buyer_user_id = buyer.id
+       LEFT JOIN USERS verifier ON p.verified_by = verifier.id
+       ${whereClause}
+       ORDER BY
+         CASE
+           WHEN p.status = 'pending' AND p.proof_url IS NOT NULL THEN 0
+           WHEN p.status = 'pending' THEN 1
+           ELSE 2
+         END ASC,
+         p.created_at DESC`,
+      params
+    );
+
+    for (const payment of payments) {
+      const [splits] = await db.query(
+        `SELECT os.id, os.stall_id, os.queue_number, os.dining_option, os.status, os.subtotal,
+                s.name AS stall_name
+         FROM ORDER_SPLITS os
+         JOIN STALLS s ON os.stall_id = s.id
+         WHERE os.order_id = ?`,
+        [payment.order_id]
+      );
+      payment.splits = splits;
+    }
+
+    apiResponse.success(res, 'Payments retrieved', payments);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const verifyPayment = async (req, res, next) => {
+  const { id } = req.params;
+  const { status, rejection_reason } = req.body || {};
+  const normalizedStatus = typeof status === 'string' ? status.toLowerCase() : '';
+
+  if (!['paid', 'failed'].includes(normalizedStatus)) {
+    return apiResponse.error(res, "Invalid verification status. Use 'paid' or 'failed'.", 400);
+  }
+
+  await expireUnpaidOrders();
+
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const [payments] = await connection.query(
+      'SELECT * FROM PAYMENTS WHERE id = ? FOR UPDATE',
+      [id]
+    );
+
+    if (payments.length === 0) {
+      await connection.rollback();
+      return apiResponse.error(res, 'Payment not found', 404);
+    }
+
+    const payment = payments[0];
+    if (payment.status !== 'pending') {
+      await connection.rollback();
+      return apiResponse.error(res, `Payment has already been processed (status: ${payment.status})`, 400);
+    }
+
+    if (normalizedStatus === 'paid' && !payment.proof_url) {
+      await connection.rollback();
+      return apiResponse.error(res, 'Payment proof has not been uploaded by the buyer yet', 400);
+    }
+
+    const [splits] = await connection.query(
+      'SELECT id, stall_id, queue_number, dining_option, status FROM ORDER_SPLITS WHERE order_id = ?',
+      [payment.order_id]
+    );
+
+    if (normalizedStatus === 'paid') {
+      let allItems = [];
+      if (splits.length > 0) {
+        const splitIds = splits.map(s => s.id);
+        const [items] = await connection.query(
+          'SELECT order_split_id, menu_name_snapshot, quantity, notes FROM ORDER_ITEMS WHERE order_split_id IN (?)',
+          [splitIds]
+        );
+        allItems = items;
+      }
+
+      await connection.query(
+        `UPDATE PAYMENTS
+         SET status = 'paid', paid_at = NOW(), verified_by = ?, rejection_reason = NULL
+         WHERE id = ?`,
+        [req.user.id, id]
+      );
+
+      await connection.commit();
+
+      // Emit real-time events to each seller stall and buyer order room
+      try {
+        const io = socketConfig.getIo();
+        const now = new Date();
+        for (const split of splits) {
+          const splitItems = allItems
+            .filter(i => i.order_split_id === split.id)
+            .map(i => ({ name: i.menu_name_snapshot, qty: i.quantity, notes: i.notes }));
+
+          io.to(`stall_${split.stall_id}`).emit('seller:new_order', {
+            splitId: split.id,
+            queueNumber: split.queue_number,
+            diningOption: split.dining_option,
+            items: splitItems
+          });
+
+          io.to(`order_${split.id}`).emit('order:payment_updated', {
+            orderId: payment.order_id,
+            splitId: split.id,
+            paymentStatus: 'paid',
+            status: split.status,
+            updatedAt: now
+          });
+        }
+      } catch (socketErr) {
+        console.error('Socket error during payment approval:', socketErr);
+      }
+
+      return apiResponse.success(res, 'Payment verified and forwarded to stalls', {
+        paymentId: id,
+        orderId: payment.order_id,
+        status: 'paid'
+      });
+    } else {
+      const reason = (rejection_reason && String(rejection_reason).trim()) || 'Pembayaran ditolak oleh Admin';
+
+      await connection.query(
+        `UPDATE PAYMENTS
+         SET status = 'failed', verified_by = ?, rejection_reason = ?
+         WHERE id = ?`,
+        [req.user.id, reason, id]
+      );
+
+      await connection.query(
+        `UPDATE ORDERS SET status = 'cancelled' WHERE id = ?`,
+        [payment.order_id]
+      );
+
+      await connection.query(
+        `UPDATE ORDER_SPLITS SET status = 'cancelled' WHERE order_id = ? AND status = 'pending'`,
+        [payment.order_id]
+      );
+
+      await connection.commit();
+
+      // Notify buyer rooms only (sellers never saw this unpaid order)
+      try {
+        const io = socketConfig.getIo();
+        const now = new Date();
+        for (const split of splits) {
+          io.to(`order_${split.id}`).emit('order:status_updated', {
+            splitId: split.id,
+            orderId: payment.order_id,
+            status: 'cancelled',
+            paymentStatus: 'failed',
+            rejectionReason: reason,
+            updatedAt: now
+          });
+        }
+      } catch (socketErr) {
+        console.error('Socket error during payment rejection:', socketErr);
+      }
+
+      return apiResponse.success(res, 'Payment rejected and order cancelled', {
+        paymentId: id,
+        orderId: payment.order_id,
+        status: 'failed',
+        rejection_reason: reason
+      });
+    }
+  } catch (error) {
+    await connection.rollback();
+    next(error);
+  } finally {
+    connection.release();
   }
 };
 
@@ -415,6 +662,7 @@ module.exports = {
   getStalls, deleteStall, createSeller,
   getUmkmApps, getUmkmAppById, reviewUmkmApp,
   getStallApps, getStallAppById, reviewStallApp,
-  deleteRating, getMetrics
+  deleteRating, getMetrics,
+  getPayments, verifyPayment
 };
 

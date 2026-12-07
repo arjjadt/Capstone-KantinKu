@@ -20,11 +20,12 @@ const getActiveQueue = async (req, res, next) => {
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
     const [splits] = await db.query(
-      `SELECT os.*, u.full_name as buyer_name 
+      `SELECT os.*, u.full_name as buyer_name, p.status as payment_status, p.method as payment_method, p.paid_at as payment_paid_at
        FROM ORDER_SPLITS os 
        JOIN ORDERS o ON os.order_id = o.id 
+       JOIN PAYMENTS p ON o.id = p.order_id
        JOIN USERS u ON o.buyer_user_id = u.id 
-       WHERE os.stall_id = ? AND os.status IN ('pending', 'preparing', 'ready') 
+       WHERE os.stall_id = ? AND p.status = 'paid' AND os.status IN ('pending', 'preparing', 'ready') 
        ORDER BY os.created_at ASC`,
       [stalls[0].id]
     );
@@ -46,11 +47,12 @@ const getHistoryQueue = async (req, res, next) => {
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
     const [splits] = await db.query(
-      `SELECT os.*, u.full_name as buyer_name 
+      `SELECT os.*, u.full_name as buyer_name, p.status as payment_status, p.method as payment_method, p.paid_at as payment_paid_at
        FROM ORDER_SPLITS os 
        JOIN ORDERS o ON os.order_id = o.id 
+       JOIN PAYMENTS p ON o.id = p.order_id
        JOIN USERS u ON o.buyer_user_id = u.id 
-       WHERE os.stall_id = ? AND os.status IN ('completed', 'cancelled') AND os.seller_hidden = 0
+       WHERE os.stall_id = ? AND p.status = 'paid' AND os.status IN ('completed', 'cancelled') AND os.seller_hidden = 0
        ORDER BY os.updated_at DESC`,
       [stalls[0].id]
     );
@@ -78,8 +80,17 @@ const updateStatus = async (req, res, next) => {
     const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
-    const [splits] = await db.query('SELECT status, order_id FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
+    const [splits] = await db.query(
+      `SELECT os.status, os.order_id, p.status AS payment_status
+       FROM ORDER_SPLITS os
+       LEFT JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE os.id = ? AND os.stall_id = ?`,
+      [splitId, stalls[0].id]
+    );
     if (splits.length === 0) return apiResponse.error(res, 'Order split not found', 404);
+    if (splits[0].payment_status !== 'paid') {
+      return apiResponse.error(res, 'Order payment has not been verified yet', 400);
+    }
     
     const currentStatus = splits[0].status;
     if (currentStatus === 'completed' || currentStatus === 'cancelled') {
@@ -121,8 +132,17 @@ const verifyCode = async (req, res, next) => {
     const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
-    const [splits] = await db.query('SELECT verification_code, status, ready_at, order_id FROM ORDER_SPLITS WHERE id = ? AND stall_id = ?', [splitId, stalls[0].id]);
+    const [splits] = await db.query(
+      `SELECT os.verification_code, os.status, os.ready_at, os.order_id, p.status AS payment_status
+       FROM ORDER_SPLITS os
+       LEFT JOIN PAYMENTS p ON os.order_id = p.order_id
+       WHERE os.id = ? AND os.stall_id = ?`,
+      [splitId, stalls[0].id]
+    );
     if (splits.length === 0) return apiResponse.error(res, 'Order split not found', 404);
+    if (splits[0].payment_status !== 'paid') {
+      return apiResponse.error(res, 'Order payment has not been verified yet', 400);
+    }
 
     if (splits[0].status !== 'ready') {
       return apiResponse.error(res, 'Order is not ready for pickup', 400);
@@ -176,10 +196,11 @@ const getQueueDetail = async (req, res, next) => {
     if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
 
     const [splits] = await db.query(
-      `SELECT os.*, o.created_at as order_created_at 
+      `SELECT os.*, o.created_at as order_created_at, p.status as payment_status, p.method as payment_method, p.paid_at as payment_paid_at
        FROM ORDER_SPLITS os 
        JOIN ORDERS o ON os.order_id = o.id 
-       WHERE os.id = ? AND os.stall_id = ?`,
+       JOIN PAYMENTS p ON o.id = p.order_id
+       WHERE os.id = ? AND os.stall_id = ? AND p.status = 'paid'`,
       [splitId, stalls[0].id]
     );
 

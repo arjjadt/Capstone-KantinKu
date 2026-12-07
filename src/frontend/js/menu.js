@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  if (!requireAuth()) return;
-
   let umkmId = null;
   const search = window.location.search;
   if (search) {
@@ -230,7 +228,17 @@ function renderMenuCard(menu, stall) {
 }
 
 // ── Cart Handlers ──────────────────────────────
+function ensureLoggedInForCart() {
+  if (!isLoggedIn()) {
+    showToast('Silakan login terlebih dahulu untuk memesan makanan.', 'info');
+    setTimeout(() => { window.location.href = 'login.html'; }, 800);
+    return false;
+  }
+  return true;
+}
+
 function handleAddToCart(menuItemId, stallId, stallName, name, price, photoUrl) {
+  if (!ensureLoggedInForCart()) return;
   addToCart({
     menuItemId, stallId, stallName, name, price: parseFloat(price), quantity: 1, notes: '', photoUrl
   });
@@ -319,6 +327,7 @@ function updateCartUI() {
 
 // ── Checkout Modal ─────────────────────────────
 function openCheckoutModal() {
+  if (!ensureLoggedInForCart()) return;
   const cart = getCart();
   if (cart.length === 0) {
     showToast('Keranjang masih kosong', 'info');
@@ -387,6 +396,7 @@ function closeCheckoutModal() {
 
 // ── Checkout ───────────────────────────────────
 async function handleCheckout() {
+  if (!ensureLoggedInForCart()) return;
   const cart = getCart();
   if (cart.length === 0) return;
 
@@ -411,12 +421,12 @@ async function handleCheckout() {
     });
 
     clearCart();
-    showToast('Pesanan berhasil dibuat! 🎉', 'success');
+    showToast('Pesanan dibuat! Lanjutkan pembayaran QRIS.', 'success');
     closeCheckoutModal();
 
     setTimeout(() => {
-      window.location.href = `orders.html?orderId=${res.data.orderId}`;
-    }, 1000);
+      window.location.href = `orders.html?orderId=${res.data.orderId}&pay=1`;
+    }, 800);
   } catch (error) {
     showToast('Checkout gagal: ' + error.message, 'error');
   } finally {
