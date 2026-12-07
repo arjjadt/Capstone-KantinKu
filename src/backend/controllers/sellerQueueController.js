@@ -218,36 +218,10 @@ const getQueueDetail = async (req, res, next) => {
   }
 };
 
-const deleteHistory = async (req, res, next) => {
-  try {
-    const { splitIds } = req.body;
-    if (!Array.isArray(splitIds) || splitIds.length === 0) {
-      return apiResponse.error(res, 'No orders selected', 400);
-    }
-
-    const [stalls] = await db.query('SELECT id FROM STALLS WHERE owner_id = ?', [req.user.id]);
-    if (stalls.length === 0) return apiResponse.error(res, 'Stall not found', 404);
-
-    // Only completed/cancelled splits of this stall can be hidden
-    const [result] = await db.query(
-      `UPDATE ORDER_SPLITS
-       SET seller_hidden = 1
-       WHERE id IN (?) AND stall_id = ?
-         AND status IN ('completed', 'cancelled') AND seller_hidden = 0`,
-      [splitIds, stalls[0].id]
-    );
-
-    apiResponse.success(res, 'Queue history removed', { deleted: result.affectedRows });
-  } catch (error) {
-    next(error);
-  }
-};
-
 module.exports = {
   getActiveQueue,
   getHistoryQueue,
   updateStatus,
   verifyCode,
-  getQueueDetail,
-  deleteHistory
+  getQueueDetail
 };

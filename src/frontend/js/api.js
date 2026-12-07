@@ -214,11 +214,11 @@ function showToast(message, type = 'info', duration = 3500) {
 
   toast.style.cssText = `
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-    background: ${c.bg}; color: #fff; padding: 14px 24px; border-radius: 12px;
-    font-family: Inter, sans-serif; font-size: 14px; font-weight: 500;
+    background: ${c.bg}; color: #fff; padding: 13px 20px; border-radius: 14px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13.5px; font-weight: 600;
     display: flex; align-items: center; gap: 10px; z-index: 99999;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.2); max-width: 90vw;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.28); max-width: 92vw;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
     opacity: 0;
   `;
 
@@ -243,14 +243,62 @@ function showToast(message, type = 'info', duration = 3500) {
   }, duration);
 }
 
-// ── Loading Spinner ────────────────────────────────────────
-function showLoading(container) {
+// ── Shimmer Skeleton Loader ────────────────────────────────
+function showLoading(container, variant = 'cards') {
   if (typeof container === 'string') container = document.querySelector(container);
   if (!container) return;
+
+  if (variant === 'grid') {
+    container.innerHTML = Array(3).fill(0).map(() => `
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+        <div class="kk-skeleton h-44 w-full"></div>
+        <div class="p-4 space-y-2.5">
+          <div class="kk-skeleton h-4 w-2/3 rounded-lg"></div>
+          <div class="kk-skeleton h-3.5 w-1/3 rounded-lg"></div>
+          <div class="kk-skeleton h-9 w-full rounded-xl mt-2"></div>
+        </div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  if (variant === 'table') {
+    container.innerHTML = `
+      <div class="col-span-full bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+        <div class="kk-skeleton h-4 w-1/3 rounded-lg"></div>
+        <div class="kk-skeleton h-10 w-full rounded-xl"></div>
+        <div class="kk-skeleton h-10 w-full rounded-xl"></div>
+        <div class="kk-skeleton h-10 w-full rounded-xl"></div>
+      </div>
+    `;
+    return;
+  }
+
   container.innerHTML = `
-    <div class="flex flex-col items-center justify-center py-16 gap-4">
-      <div class="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-      <p class="text-sm text-on-surface-variant">Memuat data...</p>
+    <div class="col-span-full space-y-3">
+      ${Array(3).fill(0).map(() => `
+        <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="kk-skeleton h-4 w-1/3 rounded-lg"></div>
+            <div class="kk-skeleton h-6 w-20 rounded-full"></div>
+          </div>
+          <div class="kk-skeleton h-3.5 w-2/3 rounded-lg"></div>
+          <div class="kk-skeleton h-3.5 w-1/2 rounded-lg"></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── Clean Empty State Helper ───────────────────────────────
+function renderEmptyState(icon, title, subtitle = '') {
+  return `
+    <div class="col-span-full bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-12 px-6">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
+        <span class="material-symbols-outlined text-2xl text-outline">${icon}</span>
+      </div>
+      <p class="text-sm font-bold text-on-surface">${title}</p>
+      ${subtitle ? `<p class="text-xs text-on-surface-variant mt-1">${subtitle}</p>` : ''}
     </div>
   `;
 }
@@ -279,20 +327,19 @@ function timeAgo(dateStr) {
   return formatDate(dateStr);
 }
 
-// ── Status Badge Helper ────────────────────────────────────
+// ── Status Badge Helper (Soft Pill Style) ──────────────────
 function getStatusBadge(status) {
   const map = {
-    'pending': { label: 'Menunggu', color: 'bg-amber-100 text-amber-800', icon: 'schedule' },
-    'preparing': { label: 'Dimasak', color: 'bg-blue-100 text-blue-800', icon: 'skillet' },
-    'ready': { label: 'Siap Diambil', color: 'bg-green-100 text-green-800', icon: 'check_circle' },
-    'completed': { label: 'Selesai', color: 'bg-emerald-100 text-emerald-800', icon: 'verified' },
-    'cancelled': { label: 'Dibatalkan', color: 'bg-red-100 text-red-800', icon: 'cancel' },
-    'pending': { label: 'Menunggu', color: 'bg-amber-100 text-amber-800', icon: 'pending' },
-    'approved': { label: 'Disetujui', color: 'bg-green-100 text-green-800', icon: 'check_circle' },
-    'rejected': { label: 'Ditolak', color: 'bg-red-100 text-red-800', icon: 'cancel' }
+    'pending': { label: 'Menunggu', color: 'bg-amber-50 text-amber-800 ring-amber-600/20', icon: 'schedule' },
+    'preparing': { label: 'Dimasak', color: 'bg-blue-50 text-blue-800 ring-blue-600/20', icon: 'skillet' },
+    'ready': { label: 'Siap Diambil', color: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', icon: 'check_circle' },
+    'completed': { label: 'Selesai', color: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', icon: 'verified' },
+    'cancelled': { label: 'Dibatalkan', color: 'bg-red-50 text-red-800 ring-red-600/20', icon: 'cancel' },
+    'approved': { label: 'Disetujui', color: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', icon: 'check_circle' },
+    'rejected': { label: 'Ditolak', color: 'bg-red-50 text-red-800 ring-red-600/20', icon: 'cancel' }
   };
-  const s = map[status] || { label: status, color: 'bg-gray-100 text-gray-800', icon: 'help' };
-  return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${s.color}">
+  const s = map[status] || { label: status, color: 'bg-slate-100 text-slate-700 ring-slate-500/20', icon: 'help' };
+  return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset ${s.color}">
     <span class="material-symbols-outlined text-[14px]">${s.icon}</span>${s.label}
   </span>`;
 }
@@ -304,3 +351,75 @@ function getStatusProgress(status) {
   if (status === 'cancelled') return -1;
   return idx;
 }
+
+// ── Buyer Navigation & Active Orders Badge ─────────────────
+function updateOrdersNavBadges(count) {
+  const safeCount = Number(count) || 0;
+  const label = safeCount > 9 ? '9+' : String(safeCount);
+  document.querySelectorAll('[data-orders-badge]').forEach(el => {
+    if (safeCount > 0) {
+      el.textContent = label;
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.textContent = '0';
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+}
+
+async function initBuyerOrdersNav() {
+  const loggedIn = isLoggedIn();
+  const user = getUser();
+  const isBuyer = loggedIn && user && user.role === 'buyer';
+
+  document.querySelectorAll('[data-nav-orders]').forEach(el => {
+    if (isBuyer) {
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+
+  document.querySelectorAll('[data-nav-auth]').forEach(el => {
+    if (loggedIn) {
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+
+  if (!isBuyer) return;
+  if (document.querySelectorAll('[data-orders-badge]').length === 0) return;
+
+  // orders.html already fetches /orders and calls updateOrdersNavBadges() in renderOrders()
+  const path = window.location.pathname || '';
+  if (path.endsWith('/orders.html') || path.endsWith('orders.html')) return;
+
+  try {
+    const token = getToken();
+    if (!token) return;
+    const res = await fetch(`${API_BASE_URL}/orders`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    const orders = json.data || [];
+    const activeCount = orders.filter(o =>
+      !['completed', 'cancelled'].includes(o.status) ||
+      (o.payment_status === 'pending' && o.status !== 'cancelled')
+    ).length;
+    updateOrdersNavBadges(activeCount);
+  } catch (e) {
+    // Non-blocking navbar badge check
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initBuyerOrdersNav();
+});

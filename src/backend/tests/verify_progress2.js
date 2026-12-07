@@ -237,6 +237,14 @@ async function uploadProof(orderId, token) {
   socket.emit('join_order_room', 'split-palsu');
   log('join room arbitrary diterima (unci: hanya menerima event room tsb)', true, 'room split-palsu tidak akan dapat event valid');
 
+  // Revisi dosen: fitur hapus riwayat pesanan (pembeli & penjual) harus dicabut (404) dan riwayat tetap utuh
+  const delBuyerHist = await api('DELETE', '/orders/history', buyerTok, { splitIds: [splits[0].id] });
+  log('DELETE /orders/history dicabut (404, riwayat pembeli permanen)', delBuyerHist.status === 404, 'status=' + delBuyerHist.status);
+  const delSellerHist = await api('DELETE', '/seller/queue/history', sellerTok, { splitIds: [splits[0].id] });
+  log('DELETE /seller/queue/history dicabut (404, riwayat penjual permanen)', delSellerHist.status === 404, 'status=' + delSellerHist.status);
+  const buyerOrdIntact = await api('GET', `/orders/${orderId}`, buyerTok);
+  log('riwayat pesanan tetap utuh setelah percobaan hapus', buyerOrdIntact.status === 200 && (buyerOrdIntact.data.data?.splits?.length || 0) === 1, 'splits=' + (buyerOrdIntact.data.data?.splits?.length || 0));
+
   await new Promise(r => setTimeout(r, 300));
   socket.disconnect(); sellerSocket.disconnect(); socketBad.disconnect(); attacker.disconnect();
 

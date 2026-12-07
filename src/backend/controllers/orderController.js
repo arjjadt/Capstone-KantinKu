@@ -333,34 +333,10 @@ const getOrderSplitById = async (req, res, next) => {
   }
 };
 
-const deleteHistory = async (req, res, next) => {
-  try {
-    const { splitIds } = req.body;
-    if (!Array.isArray(splitIds) || splitIds.length === 0) {
-      return apiResponse.error(res, 'No orders selected', 400);
-    }
-
-    // Only completed/cancelled splits belonging to this buyer can be hidden
-    const [result] = await db.query(
-      `UPDATE ORDER_SPLITS os
-       JOIN ORDERS o ON os.order_id = o.id
-       SET os.buyer_hidden = 1
-       WHERE os.id IN (?) AND o.buyer_user_id = ?
-         AND os.status IN ('completed', 'cancelled') AND os.buyer_hidden = 0`,
-      [splitIds, req.user.id]
-    );
-
-    apiResponse.success(res, 'Order history removed', { deleted: result.affectedRows });
-  } catch (error) {
-    next(error);
-  }
-};
-
 module.exports = {
   checkout,
   uploadPaymentProof,
   getMyOrders,
   getOrderById,
-  getOrderSplitById,
-  deleteHistory
+  getOrderSplitById
 };

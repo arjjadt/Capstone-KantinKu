@@ -160,7 +160,12 @@ async function loadMyApplications() {
     const stallApps = stallRes.data || [];
 
     if (umkmApps.length === 0 && stallApps.length === 0) {
-      container.innerHTML = '<p class="text-xs text-on-surface-variant">Belum ada pengajuan</p>';
+      container.innerHTML = `
+        <div class="text-center py-6 px-4 rounded-xl bg-surface-container-low border border-dashed border-slate-200">
+          <span class="material-symbols-outlined text-2xl text-outline mb-1">inbox</span>
+          <p class="text-xs font-medium text-on-surface-variant">Belum ada pengajuan UMKM atau Warung</p>
+        </div>
+      `;
       return;
     }
 

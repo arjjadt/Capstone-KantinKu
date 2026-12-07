@@ -2,7 +2,6 @@ let currentTab = 'active';
 let allOrders = [];
 let selectedStars = 0;
 let socket = null;
-let selectedSplits = new Set();
 let countdownTimer = null;
 const VERIFICATION_TTL_MS = 30 * 60 * 1000;
 const PAYMENT_TTL_MS = 30 * 60 * 1000;
@@ -37,7 +36,6 @@ function switchOrderTab(tab) {
 async function loadOrders() {
   const container = document.getElementById('orders-container');
   showLoading(container);
-  selectedSplits.clear();
 
   try {
     const res = await fetchApi('/orders');
@@ -103,10 +101,18 @@ function renderOrders() {
     ? splits.filter(s => activeStatuses.includes(s.status))
     : splits.filter(s => historyStatuses.includes(s.status));
 
+  // Sync navbar & bottom-nav active order badges
+  const activeOrderCount = allOrders.filter(o =>
+    !['completed', 'cancelled'].includes(o.status) ||
+    (o.payment && o.payment.status === 'pending' && o.status !== 'cancelled')
+  ).length;
+  if (typeof updateOrdersNavBadges === 'function') {
+    updateOrdersNavBadges(activeOrderCount);
+  }
+
   if (filtered.length === 0 && (currentTab !== 'active' || pendingPaymentOrders.length === 0)) {
     container.innerHTML = '';
     empty.classList.remove('hidden');
-    updateHistoryToolbar();
     return;
   }
 
@@ -114,10 +120,9 @@ function renderOrders() {
   const paymentCardsHtml = currentTab === 'active' && pendingPaymentOrders.length > 0
     ? pendingPaymentOrders.map(order => renderPendingPaymentBanner(order)).join('')
     : '';
-  const splitCardsHtml = filtered.map(split => renderSplitCard(split, currentTab === 'history')).join('');
+  const splitCardsHtml = filtered.map(split => renderSplitCard(split)).join('');
 
   container.innerHTML = paymentCardsHtml + splitCardsHtml;
-  updateHistoryToolbar();
 }
 
 function renderPendingPaymentBanner(order) {
@@ -128,23 +133,23 @@ function renderPendingPaymentBanner(order) {
   const expiresAt = new Date(payment.created_at || order.created_at).getTime() + PAYMENT_TTL_MS;
 
   return `
-    <div class="rounded-2xl border ${hasProof ? 'bg-blue-50/70 border-blue-200' : 'bg-amber-50/80 border-amber-200'} p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="rounded-2xl border ${hasProof ? 'bg-blue-50/70 border-blue-200/90' : 'bg-amber-50/80 border-amber-200/90'} p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasProof ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">
+            <span class="kk-pill px-2.5 py-0.5 text-xs ring-1 ring-inset ${hasProof ? 'bg-blue-50 text-blue-800 ring-blue-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'}">
               <span class="material-symbols-outlined text-[14px]">${hasProof ? 'hourglass_top' : 'qr_code_2'}</span>
               ${hasProof ? 'Menunggu Konfirmasi Admin' : 'Menunggu Pembayaran'}
             </span>
             <span class="text-[11px] font-mono text-on-surface-variant">#${order.id.slice(0, 8).toUpperCase()}</span>
           </div>
-          <p class="text-sm font-bold text-on-surface">${formatRupiah(order.total_price)}</p>
+          <p class="text-base font-extrabold text-on-surface tabular-nums">${formatRupiah(order.total_price)}</p>
           <p class="text-xs text-on-surface-variant mt-0.5">Warung: ${stallNames || '-'}</p>
         </div>
         ${!hasProof ? `
           <div class="text-right">
             <p class="text-[11px] text-amber-800 font-medium">Batas bayar</p>
-            <p class="text-xs font-bold text-amber-900" data-payment-expires="${expiresAt}">--:--</p>
+            <p class="text-xs font-bold text-amber-900 tabular-nums" data-payment-expires="${expiresAt}">--:--</p>
           </div>
         ` : ''}
       </div>
@@ -152,7 +157,7 @@ function renderPendingPaymentBanner(order) {
       <p class="text-xs ${hasProof ? 'text-blue-900' : 'text-amber-900'}">
         ${hasProof
           ? 'Bukti pembayaran QRIS Anda telah diterima. Pesanan akan otomatis diteruskan ke warung segera setelah Admin mengonfirmasi.'
-          : 'Lakukan pembayaran QRIS ke Admin KantinKu dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
+          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu — BCA</strong> (a.n. Naufal Labib Rahmadany) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
       </p>
 
       <div class="flex flex-wrap gap-2">
@@ -173,64 +178,14 @@ function renderPendingPaymentBanner(order) {
   `;
 }
 
-// ── Bulk Delete (History) ──────────────────────
-function updateHistoryToolbar() {
-  const toolbar = document.getElementById('history-toolbar');
-  if (!toolbar) return;
-  const show = currentTab === 'history' && document.querySelectorAll('.history-checkbox').length > 0;
-  toolbar.classList.toggle('hidden', !show);
-  if (!show) return;
-
-  const btn = document.getElementById('delete-selected-btn');
-  const count = selectedSplits.size;
-  btn.disabled = count === 0;
-  btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">delete</span> Hapus terpilih${count ? ` (${count})` : ''}`;
-
-  const all = document.getElementById('select-all-history');
-  const boxes = document.querySelectorAll('.history-checkbox');
-  all.checked = boxes.length > 0 && count === boxes.length;
-}
-
-function toggleSplitSelection(id, checked) {
-  if (checked) selectedSplits.add(id);
-  else selectedSplits.delete(id);
-  updateHistoryToolbar();
-}
-
-function toggleSelectAllHistory(checked) {
-  document.querySelectorAll('.history-checkbox').forEach(box => {
-    box.checked = checked;
-    if (checked) selectedSplits.add(box.dataset.splitId);
-    else selectedSplits.delete(box.dataset.splitId);
-  });
-  updateHistoryToolbar();
-}
-
-async function deleteSelectedHistory() {
-  if (selectedSplits.size === 0) return;
-  if (!confirm(`Hapus ${selectedSplits.size} pesanan dari riwayat? Tindakan ini tidak bisa dibatalkan.`)) return;
-
-  const btn = document.getElementById('delete-selected-btn');
-  btn.disabled = true;
-  try {
-    const res = await fetchApi('/orders/history', {
-      method: 'DELETE',
-      body: JSON.stringify({ splitIds: [...selectedSplits] })
-    });
-    showToast(`${res.data.deleted} pesanan dihapus dari riwayat`, 'success');
-    await loadOrders();
-  } catch (e) {
-    showToast(e.message || 'Gagal menghapus riwayat', 'error');
-    btn.disabled = false;
-  }
-}
-
 function formatDiningOption(option) {
   const isTakeaway = option === 'takeaway';
   return {
     label: isTakeaway ? 'Bungkus' : 'Makan di Tempat',
     icon: isTakeaway ? 'takeout_dining' : 'restaurant',
-    badgeClass: isTakeaway ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+    badgeClass: isTakeaway
+      ? 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20'
+      : 'bg-blue-50 text-blue-800 ring-1 ring-inset ring-blue-600/20'
   };
 }
 
@@ -238,23 +193,23 @@ function getHeaderStatusBadge(split) {
   const payment = split.payment;
   if (payment && payment.status === 'pending' && split.status !== 'cancelled') {
     if (payment.proof_url) {
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+      return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-blue-50 text-blue-800 ring-blue-600/20">
         <span class="material-symbols-outlined text-[14px]">hourglass_top</span>Menunggu Konfirmasi Admin
       </span>`;
     }
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">
       <span class="material-symbols-outlined text-[14px]">qr_code_2</span>Menunggu Pembayaran
     </span>`;
   }
   if (payment && payment.status === 'failed') {
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20">
       <span class="material-symbols-outlined text-[14px]">cancel</span>Pembayaran Ditolak
     </span>`;
   }
   return getStatusBadge(split.status);
 }
 
-function renderSplitCard(split, selectable = false) {
+function renderSplitCard(split) {
   const progress = getStatusProgress(split.status);
   const steps = ['pending', 'preparing', 'ready', 'completed'];
   const stepLabels = ['Antrean', 'Dimasak', 'Siap', 'Selesai'];
@@ -270,11 +225,10 @@ function renderSplitCard(split, selectable = false) {
   const hasRated = split.is_rated > 0;
 
   return `
-    <div class="bg-surface rounded-2xl border border-surface-container-high shadow-sm overflow-hidden" id="split-${split.id}">
+    <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden" id="split-${split.id}">
       <!-- Header -->
-      <div class="px-4 sm:px-5 py-4 border-b border-surface-container flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          ${selectable ? `<input type="checkbox" class="history-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest flex-shrink-0" data-split-id="${split.id}" ${selectedSplits.has(split.id) ? 'checked' : ''} onchange="toggleSplitSelection('${split.id}', this.checked)"/>` : ''}
           <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center flex-shrink-0">
             ${split.stall_photo
               ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" class="w-full h-full rounded-xl object-cover"/>`
@@ -292,7 +246,7 @@ function renderSplitCard(split, selectable = false) {
       <div class="px-4 sm:px-5 py-4">
         <div class="text-center mb-4">
           <p class="text-xs text-on-surface-variant mb-1">Nomor Antrean</p>
-          <p class="text-2xl sm:text-3xl font-bold text-primary tracking-wider break-all">${split.queue_number}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-primary tracking-wider break-all tabular-nums">${split.queue_number}</p>
         </div>
 
         <!-- Payment Gate / Progress Bar -->
@@ -341,12 +295,12 @@ function renderSplitCard(split, selectable = false) {
 
         <!-- Dining Option & Payment Status Pill -->
         <div class="flex flex-wrap items-center gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dining.badgeClass}">
-            <span class="material-symbols-outlined text-[12px] align-middle">${dining.icon}</span>
+          <span class="kk-pill px-2.5 py-1 text-[11px] ${dining.badgeClass}">
+            <span class="material-symbols-outlined text-[12px]">${dining.icon}</span>
             ${dining.label}
           </span>
           ${payment && payment.status === 'paid' ? `
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+            <span class="kk-pill px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
               <span class="material-symbols-outlined text-[12px]">verified</span>Lunas QRIS
             </span>
           ` : ''}
@@ -357,18 +311,18 @@ function renderSplitCard(split, selectable = false) {
           ${(split.items || []).map(item => `
             <div class="flex items-start justify-between gap-2 text-sm">
               <div class="flex-1 min-w-0">
-                <span class="text-on-surface">${item.menu_name_snapshot} <span class="text-on-surface-variant">×${item.quantity}</span></span>
+                <span class="text-on-surface">${item.menu_name_snapshot} <span class="text-on-surface-variant tabular-nums">×${item.quantity}</span></span>
                 ${item.notes ? `<p class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-0.5 inline-block">📝 ${item.notes}</p>` : ''}
               </div>
-              <span class="text-on-surface font-medium whitespace-nowrap">${formatRupiah(item.price_snapshot * item.quantity)}</span>
+              <span class="text-on-surface font-medium whitespace-nowrap tabular-nums">${formatRupiah(item.price_snapshot * item.quantity)}</span>
             </div>
           `).join('')}
         </div>
 
         <!-- Subtotal -->
-        <div class="flex justify-between text-sm font-bold border-t border-surface-container pt-3">
+        <div class="flex justify-between text-sm font-bold border-t border-slate-100 pt-3">
           <span>Subtotal Warung</span>
-          <span class="text-primary">${formatRupiah(split.subtotal)}</span>
+          <span class="text-primary tabular-nums">${formatRupiah(split.subtotal)}</span>
         </div>
       </div>
 
@@ -452,7 +406,9 @@ function openPaymentModal(orderId) {
 
   document.getElementById('payment-proof-input').value = '';
   document.getElementById('payment-proof-preview').classList.add('hidden');
-  document.getElementById('payment-modal').classList.remove('hidden');
+  const modal = document.getElementById('payment-modal');
+  modal.classList.remove('hidden');
+  modal.querySelector('.overflow-y-auto')?.scrollTo(0, 0);
   document.body.style.overflow = 'hidden';
 }
 

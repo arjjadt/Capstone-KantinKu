@@ -6,65 +6,72 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Inter","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
+<link rel="stylesheet" href="css/polish.css"/>
 <style>
   .progress-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .3s}
-  .progress-dot.active{background:#006d3e;color:#fff}
+  .progress-dot.active{background:#006d3e;color:#fff;box-shadow:0 2px 6px rgba(0,109,62,.25)}
   .progress-dot.inactive{background:#e0e3e6;color:#8d7168}
   .progress-dot.cancelled{background:#ba1a1a;color:#fff}
-  .progress-line{height:3px;flex:1;transition:background .3s}
+  .progress-line{height:3px;flex:1;transition:background .3s;border-radius:9999px}
   .progress-line.active{background:#006d3e}
   .progress-line.inactive{background:#e0e3e6}
-  .code-digit{width:36px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:#f2f4f7;border-radius:8px;border:2px solid #e0e3e6}
+  .code-digit{width:38px;height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border-radius:10px}
 </style>
 </head>
-<body class="bg-surface-container-low min-h-screen font-sans pb-20">
+<body class="bg-surface-container-low min-h-screen font-sans antialiased pb-20">
 <!-- Top Bar -->
 <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
-  <div class="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
-    <a href="index.html" class="p-2 -ml-2 hover:bg-surface-container rounded-full transition">
-      <span class="material-symbols-outlined text-on-surface">arrow_back</span>
-    </a>
-    <h1 class="text-base font-semibold text-on-surface">Pesanan Saya</h1>
+  <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <a href="index.html" class="p-2 -ml-2 hover:bg-surface-container rounded-full transition flex-shrink-0">
+        <span class="material-symbols-outlined text-on-surface">arrow_back</span>
+      </a>
+      <h1 class="text-base font-semibold text-on-surface truncate">Pesanan Saya</h1>
+    </div>
+    <div class="hidden sm:flex items-center gap-1.5 flex-shrink-0">
+      <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition">
+        <span class="material-symbols-outlined text-[16px]">home</span>Beranda
+      </a>
+      <a href="orders.html" aria-current="page" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 transition whitespace-nowrap">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">receipt_long</span>
+        <span>Pesanan Saya</span>
+        <span data-orders-badge class="hidden min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
+      </a>
+      <a href="profile.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition">
+        <span class="material-symbols-outlined text-[16px]">person</span>Profil
+      </a>
+    </div>
   </div>
 </header>
 
 <!-- Tabs -->
-<div class="sticky top-14 z-30 bg-surface border-b border-surface-container-high">
+<div class="sticky top-14 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-slate-200/80">
   <div class="max-w-3xl mx-auto px-4 flex">
     <button onclick="switchOrderTab('active')" id="tab-active" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-primary text-primary transition">Aktif</button>
     <button onclick="switchOrderTab('history')" id="tab-history" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition">Riwayat</button>
   </div>
 </div>
 
-<main class="max-w-3xl mx-auto px-4 py-4">
-  <div id="history-toolbar" class="hidden mb-3 flex items-center justify-between bg-surface rounded-xl border border-surface-container-high px-4 py-2.5">
-    <label class="flex items-center gap-2 text-sm font-medium text-on-surface cursor-pointer">
-      <input type="checkbox" id="select-all-history" onchange="toggleSelectAllHistory(this.checked)"
-        class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
-      Pilih semua
-    </label>
-    <button id="delete-selected-btn" onclick="deleteSelectedHistory()" disabled
-      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-error bg-error/10 hover:bg-error/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
-      <span class="material-symbols-outlined text-[18px]">delete</span>
-      Hapus terpilih
-    </button>
-  </div>
+<main class="max-w-3xl mx-auto px-4 py-5">
   <div id="orders-container" class="space-y-4"></div>
-  <div id="orders-empty" class="hidden text-center py-16">
-    <span class="material-symbols-outlined text-5xl text-outline-variant mb-3">receipt_long</span>
-    <p class="text-sm text-on-surface-variant">Belum ada pesanan</p>
+  <div id="orders-empty" class="hidden bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-14 px-6">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
+      <span class="material-symbols-outlined text-3xl text-outline">receipt_long</span>
+    </div>
+    <p class="text-sm font-bold text-on-surface mb-1">Belum ada pesanan</p>
+    <p class="text-xs text-on-surface-variant">Pesanan yang Anda buat akan muncul di sini.</p>
   </div>
 </main>
 
 <!-- Rating Modal -->
-<div id="rating-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+<div id="rating-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <h3 class="font-bold text-on-surface">Beri Rating</h3>
       <button onclick="closeRatingModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>
@@ -90,9 +97,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- QRIS Payment & Upload Proof Modal -->
-<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-  <div class="bg-surface rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between sticky top-0 bg-surface z-10">
+<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="modal-panel bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl border border-slate-200/80 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <div>
         <h3 class="font-bold text-on-surface text-base">Pembayaran QRIS KantinKu</h3>
         <p id="pay-modal-order-id" class="text-[11px] text-on-surface-variant font-mono"></p>
@@ -103,24 +110,65 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     </div>
     <div class="p-5 space-y-4 overflow-y-auto flex-1">
       <!-- 30-Minute Deadline Info -->
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5">
+      <div class="bg-amber-50 border border-amber-200/90 rounded-xl p-3 flex items-start gap-2.5">
         <span class="material-symbols-outlined text-amber-700 text-[20px] mt-0.5 flex-shrink-0">schedule</span>
         <div class="text-xs text-amber-900">
           <p class="font-semibold">Batas Waktu Pembayaran: 30 Menit</p>
-          <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold"></span></p>
+          <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold tabular-nums"></span></p>
         </div>
       </div>
 
       <!-- Amount Summary -->
-      <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center">
+      <div class="bg-primary/5 border border-primary/20 rounded-2xl p-4 text-center">
         <p class="text-xs text-on-surface-variant mb-1">Total Pembayaran ke Admin KantinKu</p>
-        <p id="pay-modal-amount" class="text-2xl font-bold text-primary">Rp 0</p>
+        <p id="pay-modal-amount" class="text-2xl font-extrabold text-primary tabular-nums">Rp 0</p>
         <p id="pay-modal-stalls" class="text-[11px] text-on-surface-variant mt-1"></p>
       </div>
 
-      <!-- Static Admin QRIS -->
-      <div class="bg-white rounded-2xl border border-surface-container-high p-3 flex flex-col items-center">
-        <img src="assets/qris-admin-kantinku.svg" alt="QRIS Admin KantinKu" class="w-full max-w-[260px] h-auto rounded-xl"/>
+      <!-- Static Admin QRIS Card -->
+      <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Card Header -->
+        <div class="bg-gradient-to-r from-secondary/10 via-surface-container-low to-primary/5 px-4 py-3.5 border-b border-slate-200/80 flex flex-col items-center text-center gap-1.5">
+          <span class="kk-pill px-3 py-1 text-[11px] bg-secondary text-on-secondary shadow-sm tracking-wide">
+            <span class="material-symbols-outlined text-[14px]">qr_code_2</span>
+            QRIS Admin KantinKu — BCA
+          </span>
+          <div>
+            <p class="text-sm font-bold text-on-surface leading-tight">Naufal Labib Rahmadany</p>
+            <p class="text-xs text-on-surface-variant font-mono tabular-nums mt-0.5">680 - 1** - **24</p>
+          </div>
+        </div>
+
+        <!-- QR Code Area -->
+        <div class="p-4 sm:p-5 bg-surface-container-low/50 flex flex-col items-center">
+          <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-md w-full max-w-[248px]">
+            <img id="pay-modal-qris-img" src="assets/qris-admin-kantinku.png" alt="QRIS Admin KantinKu — BCA a.n. Naufal Labib Rahmadany" class="w-full aspect-square h-auto rounded-xl block"/>
+          </div>
+          <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/80 shadow-sm text-xs font-semibold text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary">qr_code_scanner</span>
+            <span>Scan untuk Bayar</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant text-center mt-1.5">Dapat dipindai via BCA mobile, myBCA, GoPay, OVO, DANA, ShopeePay, dan m-banking berlogo QRIS.</p>
+        </div>
+
+        <!-- 3-Step Payment Guide -->
+        <div class="px-4 py-3.5 bg-surface-container-lowest border-t border-slate-200/80">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-2.5">Cara Pembayaran</p>
+          <ol class="space-y-2 text-xs text-on-surface">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">1</span>
+              <span><strong>Scan QRIS</strong> &amp; bayar sesuai nominal total di atas.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">2</span>
+              <span><strong>Simpan bukti transfer</strong> (screenshot transaksi berhasil).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">3</span>
+              <span><strong>Unggah bukti di bawah ini</strong> sebelum batas waktu 30 menit berakhir.</span>
+            </li>
+          </ol>
+        </div>
       </div>
 
       <!-- Existing Proof Indicator -->
@@ -156,9 +204,9 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Buyer Proof Image Preview Modal -->
-<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
-  <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-    <div class="px-5 py-3.5 border-b border-surface-container flex items-center justify-between">
+<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
+  <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
       <h3 class="font-bold text-on-surface text-sm">Bukti Pembayaran</h3>
       <button onclick="closeBuyerProofViewer()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
     </div>
@@ -169,13 +217,17 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Bottom Nav -->
-<nav class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-20 sm:hidden">
+<nav class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-30 sm:hidden">
   <div class="flex items-center justify-around h-16">
     <a href="index.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
       <span class="material-symbols-outlined text-[24px]">home</span><span class="text-[10px] font-medium">Beranda</span>
     </a>
-    <a href="orders.html" class="flex flex-col items-center gap-0.5 text-primary">
-      <span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1">receipt_long</span><span class="text-[10px] font-semibold">Pesanan</span>
+    <a href="orders.html" aria-current="page" class="flex flex-col items-center gap-0.5 text-primary">
+      <span class="relative inline-flex">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1">receipt_long</span>
+        <span data-orders-badge class="hidden absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
+      </span>
+      <span class="text-[10px] font-semibold">Pesanan</span>
     </a>
     <a href="profile.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
       <span class="material-symbols-outlined text-[24px]">person</span><span class="text-[10px] font-medium">Profil</span>
