@@ -152,7 +152,7 @@ function renderPendingPaymentBanner(order) {
       <p class="text-xs ${hasProof ? 'text-blue-900' : 'text-amber-900'}">
         ${hasProof
           ? 'Bukti pembayaran QRIS Anda telah diterima. Pesanan akan otomatis diteruskan ke warung segera setelah Admin mengonfirmasi.'
-          : 'Lakukan pembayaran QRIS ke Admin KantinKu dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
+          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu — BCA</strong> (a.n. Naufal Labib Rahmadany) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
       </p>
 
       <div class="flex flex-wrap gap-2">
@@ -454,7 +454,9 @@ function openPaymentModal(orderId) {
 
   document.getElementById('payment-proof-input').value = '';
   document.getElementById('payment-proof-preview').classList.add('hidden');
-  document.getElementById('payment-modal').classList.remove('hidden');
+  const modal = document.getElementById('payment-modal');
+  modal.classList.remove('hidden');
+  modal.querySelector('.overflow-y-auto')?.scrollTo(0, 0);
   document.body.style.overflow = 'hidden';
 }
 
