@@ -260,7 +260,6 @@ function updateCartUI() {
   const bar = document.getElementById('cart-bar');
   const barCount = document.getElementById('cart-bar-count');
   const barTotal = document.getElementById('cart-bar-total');
-  const bottomNav = document.getElementById('bottom-nav');
 
   if (badge) {
     if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); badge.classList.add('flex'); }
@@ -270,12 +269,10 @@ function updateCartUI() {
   if (bar) {
     if (count > 0) {
       bar.classList.remove('hidden');
-      if (bottomNav) bottomNav.classList.add('hidden');
       barCount.textContent = `${count} item`;
       barTotal.textContent = formatRupiah(total);
     } else {
       bar.classList.add('hidden');
-      if (bottomNav) bottomNav.classList.remove('hidden');
     }
   }
 }

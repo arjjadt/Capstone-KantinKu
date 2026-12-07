@@ -2,7 +2,6 @@ let currentTab = 'active';
 let allOrders = [];
 let selectedStars = 0;
 let socket = null;
-let selectedSplits = new Set();
 let countdownTimer = null;
 const VERIFICATION_TTL_MS = 30 * 60 * 1000;
 const PAYMENT_TTL_MS = 30 * 60 * 1000;
@@ -37,7 +36,6 @@ function switchOrderTab(tab) {
 async function loadOrders() {
   const container = document.getElementById('orders-container');
   showLoading(container);
-  selectedSplits.clear();
 
   try {
     const res = await fetchApi('/orders');
@@ -103,10 +101,18 @@ function renderOrders() {
     ? splits.filter(s => activeStatuses.includes(s.status))
     : splits.filter(s => historyStatuses.includes(s.status));
 
+  // Sync navbar & bottom-nav active order badges
+  const activeOrderCount = allOrders.filter(o =>
+    !['completed', 'cancelled'].includes(o.status) ||
+    (o.payment && o.payment.status === 'pending' && o.status !== 'cancelled')
+  ).length;
+  if (typeof updateOrdersNavBadges === 'function') {
+    updateOrdersNavBadges(activeOrderCount);
+  }
+
   if (filtered.length === 0 && (currentTab !== 'active' || pendingPaymentOrders.length === 0)) {
     container.innerHTML = '';
     empty.classList.remove('hidden');
-    updateHistoryToolbar();
     return;
   }
 
@@ -114,10 +120,9 @@ function renderOrders() {
   const paymentCardsHtml = currentTab === 'active' && pendingPaymentOrders.length > 0
     ? pendingPaymentOrders.map(order => renderPendingPaymentBanner(order)).join('')
     : '';
-  const splitCardsHtml = filtered.map(split => renderSplitCard(split, currentTab === 'history')).join('');
+  const splitCardsHtml = filtered.map(split => renderSplitCard(split)).join('');
 
   container.innerHTML = paymentCardsHtml + splitCardsHtml;
-  updateHistoryToolbar();
 }
 
 function renderPendingPaymentBanner(order) {
@@ -173,58 +178,6 @@ function renderPendingPaymentBanner(order) {
   `;
 }
 
-// ── Bulk Delete (History) ──────────────────────
-function updateHistoryToolbar() {
-  const toolbar = document.getElementById('history-toolbar');
-  if (!toolbar) return;
-  const show = currentTab === 'history' && document.querySelectorAll('.history-checkbox').length > 0;
-  toolbar.classList.toggle('hidden', !show);
-  if (!show) return;
-
-  const btn = document.getElementById('delete-selected-btn');
-  const count = selectedSplits.size;
-  btn.disabled = count === 0;
-  btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">delete</span> Hapus terpilih${count ? ` (${count})` : ''}`;
-
-  const all = document.getElementById('select-all-history');
-  const boxes = document.querySelectorAll('.history-checkbox');
-  all.checked = boxes.length > 0 && count === boxes.length;
-}
-
-function toggleSplitSelection(id, checked) {
-  if (checked) selectedSplits.add(id);
-  else selectedSplits.delete(id);
-  updateHistoryToolbar();
-}
-
-function toggleSelectAllHistory(checked) {
-  document.querySelectorAll('.history-checkbox').forEach(box => {
-    box.checked = checked;
-    if (checked) selectedSplits.add(box.dataset.splitId);
-    else selectedSplits.delete(box.dataset.splitId);
-  });
-  updateHistoryToolbar();
-}
-
-async function deleteSelectedHistory() {
-  if (selectedSplits.size === 0) return;
-  if (!confirm(`Hapus ${selectedSplits.size} pesanan dari riwayat? Tindakan ini tidak bisa dibatalkan.`)) return;
-
-  const btn = document.getElementById('delete-selected-btn');
-  btn.disabled = true;
-  try {
-    const res = await fetchApi('/orders/history', {
-      method: 'DELETE',
-      body: JSON.stringify({ splitIds: [...selectedSplits] })
-    });
-    showToast(`${res.data.deleted} pesanan dihapus dari riwayat`, 'success');
-    await loadOrders();
-  } catch (e) {
-    showToast(e.message || 'Gagal menghapus riwayat', 'error');
-    btn.disabled = false;
-  }
-}
-
 function formatDiningOption(option) {
   const isTakeaway = option === 'takeaway';
   return {
@@ -256,7 +209,7 @@ function getHeaderStatusBadge(split) {
   return getStatusBadge(split.status);
 }
 
-function renderSplitCard(split, selectable = false) {
+function renderSplitCard(split) {
   const progress = getStatusProgress(split.status);
   const steps = ['pending', 'preparing', 'ready', 'completed'];
   const stepLabels = ['Antrean', 'Dimasak', 'Siap', 'Selesai'];
@@ -276,7 +229,6 @@ function renderSplitCard(split, selectable = false) {
       <!-- Header -->
       <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          ${selectable ? `<input type="checkbox" class="history-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest flex-shrink-0" data-split-id="${split.id}" ${selectedSplits.has(split.id) ? 'checked' : ''} onchange="toggleSplitSelection('${split.id}', this.checked)"/>` : ''}
           <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center flex-shrink-0">
             ${split.stall_photo
               ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" class="w-full h-full rounded-xl object-cover"/>`

@@ -351,3 +351,75 @@ function getStatusProgress(status) {
   if (status === 'cancelled') return -1;
   return idx;
 }
+
+// ── Buyer Navigation & Active Orders Badge ─────────────────
+function updateOrdersNavBadges(count) {
+  const safeCount = Number(count) || 0;
+  const label = safeCount > 9 ? '9+' : String(safeCount);
+  document.querySelectorAll('[data-orders-badge]').forEach(el => {
+    if (safeCount > 0) {
+      el.textContent = label;
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.textContent = '0';
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+}
+
+async function initBuyerOrdersNav() {
+  const loggedIn = isLoggedIn();
+  const user = getUser();
+  const isBuyer = loggedIn && user && user.role === 'buyer';
+
+  document.querySelectorAll('[data-nav-orders]').forEach(el => {
+    if (isBuyer) {
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+
+  document.querySelectorAll('[data-nav-auth]').forEach(el => {
+    if (loggedIn) {
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('inline-flex');
+    }
+  });
+
+  if (!isBuyer) return;
+  if (document.querySelectorAll('[data-orders-badge]').length === 0) return;
+
+  // orders.html already fetches /orders and calls updateOrdersNavBadges() in renderOrders()
+  const path = window.location.pathname || '';
+  if (path.endsWith('/orders.html') || path.endsWith('orders.html')) return;
+
+  try {
+    const token = getToken();
+    if (!token) return;
+    const res = await fetch(`${API_BASE_URL}/orders`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    const orders = json.data || [];
+    const activeCount = orders.filter(o =>
+      !['completed', 'cancelled'].includes(o.status) ||
+      (o.payment_status === 'pending' && o.status !== 'cancelled')
+    ).length;
+    updateOrdersNavBadges(activeCount);
+  } catch (e) {
+    // Non-blocking navbar badge check
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initBuyerOrdersNav();
+});
