@@ -321,18 +321,32 @@ async function deleteSelectedQueue() {
   }
 }
 
-function renderQueueCard(split) {
+function formatDiningOption(option) {
+  const isTakeaway = option === 'takeaway';
+  return {
+    label: isTakeaway ? 'Bungkus' : 'Makan di Tempat',
+    icon: isTakeaway ? 'takeout_dining' : 'restaurant',
+    badgeClass: isTakeaway ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+  };
+}
+
+function renderQueueCard(split, selectable = false) {
   const isActive = ['pending', 'preparing', 'ready'].includes(split.status);
+  const dining = formatDiningOption(split.dining_option);
   return `
     <div class="bg-surface rounded-2xl border border-surface-container-high overflow-hidden shadow-sm">
       <div class="px-5 py-4 flex items-center justify-between border-b border-surface-container">
-        <div>
-          <p class="text-2xl font-bold text-primary">${split.queue_number}</p>
-          <p class="text-xs text-on-surface-variant">${split.buyer_name || 'Pembeli'} · ${timeAgo(split.created_at)}</p>
+        <div class="flex items-center gap-3">
+          ${selectable ? `<input type="checkbox" class="queue-checkbox rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest" data-split-id="${split.id}" ${selectedQueue.has(split.id) ? 'checked' : ''} onchange="toggleQueueSelection('${split.id}', this.checked)"/>` : ''}
+          <div>
+            <p class="text-2xl font-bold text-primary">${split.queue_number}</p>
+            <p class="text-xs text-on-surface-variant">${split.buyer_name || 'Pembeli'} · ${timeAgo(split.created_at)}</p>
+          </div>
         </div>
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${split.dining_option === 'Bungkus' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-            ${split.dining_option || 'Makan di Tempat'}
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dining.badgeClass}">
+            <span class="material-symbols-outlined text-[12px] align-middle">${dining.icon}</span>
+            ${dining.label}
           </span>
           ${getStatusBadge(split.status)}
         </div>
@@ -443,7 +457,7 @@ async function printInvoice(splitId) {
           <div class="text-center">Antrean: <span class="bold" style="font-size:24px;">${data.queue_number}</span></div>
           <div class="divider"></div>
           <div>Tanggal: ${new Date(data.created_at).toLocaleString('id-ID')}</div>
-          <div>Tipe: ${data.dining_option}</div>
+          <div>Tipe: ${formatDiningOption(data.dining_option).label}</div>
           <div class="divider"></div>
           ${itemsHtml}
           <div class="divider"></div>

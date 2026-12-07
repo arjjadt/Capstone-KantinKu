@@ -6,8 +6,8 @@ const { v4: uuidv4 } = require('uuid');
 const getStats = async (req, res, next) => {
   try {
     const [userRows] = await db.query('SELECT COUNT(*) as count FROM USERS');
-    const [stallRows] = await db.query('SELECT COUNT(*) as count FROM STALLS WHERE status = "active"');
-    const [txRows] = await db.query('SELECT SUM(subtotal) as total FROM ORDER_SPLITS WHERE status = "COMPLETED"');
+    const [stallRows] = await db.query("SELECT COUNT(*) as count FROM STALLS WHERE status = 'approved'");
+    const [txRows] = await db.query("SELECT COALESCE(SUM(subtotal), 0) as total FROM ORDER_SPLITS WHERE status = 'completed'");
 
     apiResponse.success(res, 'Admin stats retrieved', {
       total_users: userRows[0].count,
@@ -109,7 +109,11 @@ const deleteUmkm = async (req, res, next) => {
 
 const getStalls = async (req, res, next) => {
   try {
-    const [stalls] = await db.query('SELECT * FROM STALLS');
+    const [stalls] = await db.query(
+      `SELECT s.*, u.full_name AS owner_name, u.username AS owner_username
+       FROM STALLS s
+       LEFT JOIN USERS u ON s.owner_id = u.id`
+    );
     apiResponse.success(res, 'Stalls retrieved', stalls);
   } catch (error) {
     next(error);
