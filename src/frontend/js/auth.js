@@ -18,16 +18,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Determine page type by checking for email input (register has it, login doesn't)
   const isRegister = !!document.getElementById('email');
 
-  // Wire up register link on login page
-  const registerLink = document.querySelector('a[href="#"]');
+  // Wire up register/login links via explicit IDs so Forgot Password is not overwritten
+  const registerLink = document.getElementById('register-link');
   if (registerLink && !isRegister) {
     registerLink.href = 'register.html';
   }
 
-  // Wire up login link on register page
-  const loginLink = document.querySelector('a[href="#"]');
+  const loginLink = document.getElementById('login-link');
   if (loginLink && isRegister) {
     loginLink.href = 'login.html';
+  }
+
+  // Handle Forgot Password link cleanly without redirecting to register.html
+  const forgotPasswordLink = document.getElementById('forgot-password-link');
+  if (forgotPasswordLink) {
+    forgotPasswordLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('Fitur lupa password belum tersedia. Silakan hubungi Admin KantinKu untuk bantuan reset akun.', 'info');
+    });
   }
 
   // Password visibility toggle

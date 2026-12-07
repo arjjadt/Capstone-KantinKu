@@ -88,7 +88,7 @@ async function api(method, path, token, body) {
   // multi-warung: perlu stall kedua
   const sres = await (await fetch('mysql', {method:'GET'}).catch(()=>null));
   r = await api('POST', '/orders', buyerTok, { items: [{ stall_id: 'stall-tidak-aktif', menu_item_id: menuItem.id, quantity: 1 }], dining_option: 'takeaway' });
-  log('checkout menu valid tapi stall invalid', r.status === 201 || r.status === 500, 'status=' + r.status + ' (NOTE: cek FK)');
+  log('checkout menu valid tapi stall invalid', r.status === 400, 'status=' + r.status);
 
   // 3.1.5 Socket.IO
   const io = require('socket.io-client');

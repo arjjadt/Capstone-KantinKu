@@ -5,20 +5,40 @@ const generateCode = require('../utils/generateCode');
 const generateQueueNumber = require('../utils/generateQueueNumber');
 const socketConfig = require('../config/socket');
 
+const createValidationError = (message) => {
+  const err = new Error(message);
+  err.statusCode = 400;
+  return err;
+};
+
 const checkout = async (req, res, next) => {
+  const { items, dining_option } = req.body || {}; // items: [{ stall_id, menu_item_id, quantity, notes }]
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return apiResponse.error(res, 'Cart is empty', 400);
+  }
+
+  if (!['dine_in', 'takeaway'].includes(dining_option)) {
+    return apiResponse.error(res, 'Invalid dining option', 400);
+  }
+
+  for (const item of items) {
+    if (
+      !item ||
+      typeof item.stall_id !== 'string' || !item.stall_id.trim() ||
+      typeof item.menu_item_id !== 'string' || !item.menu_item_id.trim()
+    ) {
+      return apiResponse.error(res, 'Each item must include valid stall_id and menu_item_id', 400);
+    }
+
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+      return apiResponse.error(res, 'Quantity must be a positive integer', 400);
+    }
+  }
+
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-
-    const { items, dining_option } = req.body; // items: [{ stall_id, menu_item_id, quantity, notes }]
-    
-    if (!items || items.length === 0) {
-      return apiResponse.error(res, 'Cart is empty', 400);
-    }
-
-    if (!['dine_in', 'takeaway'].includes(dining_option)) {
-      return apiResponse.error(res, 'Invalid dining option', 400);
-    }
 
     const orderId = uuidv4();
     let grandTotal = 0;
@@ -34,17 +54,47 @@ const checkout = async (req, res, next) => {
     const splits = [];
     const orderItems = [];
 
-    for (const [stallId, stallItems] of Object.entries(stallGroups)) {
+    const sortedStallEntries = Object.entries(stallGroups).sort(([a], [b]) => a.localeCompare(b));
+
+    for (const [stallId, stallItems] of sortedStallEntries) {
+      const [stalls] = await connection.query(
+        'SELECT id, name, status, is_open FROM STALLS WHERE id = ? FOR UPDATE',
+        [stallId]
+      );
+      if (stalls.length === 0) {
+        throw createValidationError(`Stall ${stallId} not found`);
+      }
+
+      const stall = stalls[0];
+      if (stall.status !== 'approved') {
+        throw createValidationError(`Stall ${stall.name} is not approved for orders`);
+      }
+      if (Number(stall.is_open) !== 1) {
+        throw createValidationError(`Stall ${stall.name} is currently closed`);
+      }
+
       const splitId = uuidv4();
       const queueNumber = await generateQueueNumber(stallId, connection);
       const verificationCode = generateCode();
       let subtotal = 0;
 
       for (const item of stallItems) {
-        const [menus] = await connection.query('SELECT name, price FROM MENU_ITEMS WHERE id = ?', [item.menu_item_id]);
-        if (menus.length === 0) throw new Error(`Menu item ${item.menu_item_id} not found`);
-        
+        const [menus] = await connection.query(
+          'SELECT id, stall_id, name, price, availability FROM MENU_ITEMS WHERE id = ?',
+          [item.menu_item_id]
+        );
+        if (menus.length === 0) {
+          throw createValidationError(`Menu item ${item.menu_item_id} not found`);
+        }
+
         const menu = menus[0];
+        if (menu.stall_id !== stallId) {
+          throw createValidationError(`Menu item ${menu.name} does not belong to the specified stall`);
+        }
+        if (menu.availability !== 'available') {
+          throw createValidationError(`Menu item ${menu.name} is currently unavailable`);
+        }
+
         const itemTotal = parseFloat(menu.price) * item.quantity;
         subtotal += itemTotal;
 
@@ -104,6 +154,9 @@ const checkout = async (req, res, next) => {
     apiResponse.success(res, 'Order placed successfully', { orderId }, 201);
   } catch (error) {
     await connection.rollback();
+    if (error.statusCode === 400) {
+      return apiResponse.error(res, error.message, 400);
+    }
     next(error);
   } finally {
     connection.release();

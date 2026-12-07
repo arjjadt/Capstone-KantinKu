@@ -338,7 +338,7 @@ async function loadStallMgmt() {
       <div class="bg-surface rounded-2xl border border-surface-container-high p-4 flex items-center justify-between">
         <div>
           <p class="font-bold text-on-surface text-sm">${s.name}</p>
-          <p class="text-xs text-on-surface-variant">Owner: ${s.owner_name || s.owner_user_id}</p>
+          <p class="text-xs text-on-surface-variant">Owner: ${s.owner_name || s.owner_id || '-'}</p>
         </div>
         <button onclick="if(confirm('Hapus warung ${s.name.replace(/'/g,"\\'")}?')){deleteStall('${s.id}')}" class="p-2 text-error hover:bg-error-container/30 rounded-lg transition">
           <span class="material-symbols-outlined text-[18px]">delete</span>

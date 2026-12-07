@@ -140,11 +140,21 @@ async function deleteSelectedHistory() {
   }
 }
 
+function formatDiningOption(option) {
+  const isTakeaway = option === 'takeaway';
+  return {
+    label: isTakeaway ? 'Bungkus' : 'Makan di Tempat',
+    icon: isTakeaway ? 'takeout_dining' : 'restaurant',
+    badgeClass: isTakeaway ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+  };
+}
+
 function renderSplitCard(split, selectable = false) {
   const progress = getStatusProgress(split.status);
   const steps = ['pending', 'preparing', 'ready', 'completed'];
   const stepLabels = ['Antrean', 'Dimasak', 'Siap', 'Selesai'];
   const isCancelled = split.status === 'cancelled';
+  const dining = formatDiningOption(split.dining_option);
 
   const waPhone = split.stall_whatsapp ? split.stall_whatsapp.replace(/^0/, '62') : '';
   const waMsg = encodeURIComponent(`Halo Warung ${split.stall_name}, saya ingin bertanya tentang pesanan Antrean nomor ${split.queue_number}...`);
@@ -213,9 +223,9 @@ function renderSplitCard(split, selectable = false) {
 
         <!-- Dining Option -->
         <div class="flex items-center gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${split.dining_option === 'Bungkus' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-            <span class="material-symbols-outlined text-[12px] align-middle">${split.dining_option === 'Bungkus' ? 'takeout_dining' : 'restaurant'}</span>
-            ${split.dining_option || 'Makan di Tempat'}
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dining.badgeClass}">
+            <span class="material-symbols-outlined text-[12px] align-middle">${dining.icon}</span>
+            ${dining.label}
           </span>
         </div>
 
@@ -487,7 +497,7 @@ async function printInvoice(splitId) {
           <div class="text-center">Antrean: <span class="bold" style="font-size:24px;">${data.queue_number}</span></div>
           <div class="divider"></div>
           <div>Tanggal: ${new Date(data.created_at).toLocaleString('id-ID')}</div>
-          <div>Tipe: ${data.dining_option}</div>
+          <div>Tipe: ${formatDiningOption(data.dining_option).label}</div>
           <div class="divider"></div>
           ${itemsHtml}
           <div class="divider"></div>
