@@ -157,7 +157,7 @@ function renderPendingPaymentBanner(order) {
       <p class="text-xs ${hasProof ? 'text-blue-900' : 'text-amber-900'}">
         ${hasProof
           ? 'Bukti pembayaran QRIS Anda telah diterima. Pesanan akan otomatis diteruskan ke warung segera setelah Admin mengonfirmasi.'
-          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu — BCA</strong> (a.n. Naufal Labib Rahmadany) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
+          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu — GoPay Merchant</strong> (PEONIEZ TREATS, PONDOK ME) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
       </p>
 
       <div class="flex flex-wrap gap-2">

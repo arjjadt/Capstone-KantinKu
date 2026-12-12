@@ -220,7 +220,7 @@ sequenceDiagram
     Note over Pembeli,Penjual: 1. Checkout & Isolasi Dapur (Status: pending)
     Pembeli->>API: POST /api/orders (Multi-Stall Split-Order)
     API->>DB: INSERT ORDERS + ORDER_SPLITS + PAYMENTS (qris, pending)
-    API-->>Pembeli: 201 Created -> Buka Modal QRIS Admin BCA (Batas 30 Menit)
+    API-->>Pembeli: 201 Created -> Buka Modal QRIS Admin GoPay Merchant (Batas 30 Menit)
     Note over Penjual: Pesanan BELUM tampil di /api/seller/queue (Isolasi Anti No-Show)
 
     Note over Pembeli,Admin: 2. Scan QRIS & Unggah Bukti Bayar
@@ -253,7 +253,7 @@ sequenceDiagram
 ```
 
 ### B. Aturan Bisnis Utama
-1. **Aset QRIS Resmi BCA:** Modal pembayaran pada [`orders.html`](../src/frontend/orders.html) menampilkan kartu **QRIS Admin KantinKu — BCA** a.n. **Naufal Labib Rahmadany (`680 - 1** - **24`)** menggunakan aset lossless [`src/frontend/assets/qris-admin-kantinku.png`](../src/frontend/assets/qris-admin-kantinku.png) beserta panduan 3 langkah.
+1. **Aset QRIS Resmi GoPay Merchant:** Modal pembayaran pada [`orders.html`](../src/frontend/orders.html) menampilkan kartu **QRIS Admin KantinKu — GoPay Merchant** (**PEONIEZ TREATS, PONDOK ME**, NMID `ID1025421776978`) menggunakan aset lossless [`src/frontend/assets/qris-admin-kantinku.png`](../src/frontend/assets/qris-admin-kantinku.png) beserta panduan 3 langkah.
 2. **Syarat Wajib Bukti Bayar:** Endpoint `PATCH /api/admin/payments/:id/verify` dengan `status: 'paid'` menolak (`400`) jika `proof_url` masih kosong, dan tombol **Konfirmasi Lunas** di Dashboard Admin dinonaktifkan hingga pembeli mengunggah bukti.
 3. **Isolasi Dapur & Laporan Penjual:** Seluruh query antrean aktif, riwayat antrean, pembaruan status, dan laporan omzet penjual (`sellerQueueController.js`, `sellerReportController.js`) mewajibkan `PAYMENTS.status = 'paid'`.
 4. **Sweeper Auto-Expire 30 Menit ([`expireReadyOrders.js`](../src/backend/utils/expireReadyOrders.js)):** Dijalankan periodik setiap 60 detik dan saat query pesanan:
