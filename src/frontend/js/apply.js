@@ -17,17 +17,17 @@ function addSellerField() {
   div.id = `seller-row-${sellerCount}`;
   div.innerHTML = `
     <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-      <input type="text" placeholder="Nama calon penjual" required
-        class="px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition seller-name"/>
-      <input type="tel" placeholder="No. HP / WA"
-        class="px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition seller-phone"/>
+      <input type="text" placeholder="Nama calon penjual" aria-label="Nama calon penjual ke-${sellerCount}" required
+        class="px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors seller-name"/>
+      <input type="tel" placeholder="No. HP / WA" aria-label="Nomor HP atau WhatsApp calon penjual ke-${sellerCount}"
+        class="px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors seller-phone"/>
     </div>
     ${sellerCount > 5 ? `
-    <button type="button" onclick="removeSellerField('seller-row-${sellerCount}')"
-      class="p-2 text-error hover:bg-error-container/30 rounded-lg transition flex-shrink-0 mt-0.5">
-      <span class="material-symbols-outlined text-[18px]">close</span>
+    <button type="button" onclick="removeSellerField('seller-row-${sellerCount}')" aria-label="Hapus calon penjual"
+      class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-error hover:bg-error-container/30 rounded-lg transition-colors flex-shrink-0">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
     </button>
-    ` : '<div class="hidden sm:block w-10"></div>'}
+    ` : '<div class="hidden sm:block w-11"></div>'}
   `;
   container.appendChild(div);
   updateSellerCount();
@@ -43,7 +43,7 @@ function updateSellerCount() {
   const text = document.getElementById('seller-count-text');
   if (text) {
     text.textContent = `${count} dari 5 calon penjual (minimum)`;
-    text.style.color = count >= 5 ? '#006d3e' : '#8d7168';
+    text.style.color = count >= 5 ? '#006d3e' : '#594139';
   }
 }
 
@@ -85,12 +85,12 @@ async function handleUmkmSubmit(e) {
       body: formData
     });
 
-    showToast('Pengajuan UMKM berhasil dikirim! 🎉', 'success');
+    showToast('Pengajuan UMKM berhasil dikirim!', 'success');
     setTimeout(() => window.location.href = 'profile.html', 1500);
   } catch (error) {
     showToast(error.message || 'Gagal mengajukan UMKM', 'error');
     btn.disabled = false;
-    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">send</span> Ajukan Pendaftaran UMKM';
+    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span> Ajukan Pendaftaran UMKM';
   }
 }
 
@@ -130,11 +130,11 @@ async function handleStallSubmit(e) {
       })
     });
 
-    showToast('Pengajuan warung berhasil dikirim! 🎉', 'success');
+    showToast('Pengajuan warung berhasil dikirim!', 'success');
     setTimeout(() => window.location.href = 'profile.html', 1500);
   } catch (error) {
     showToast(error.message || 'Gagal mengajukan warung', 'error');
     btn.disabled = false;
-    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">send</span> Ajukan Pendaftaran Warung';
+    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span> Ajukan Pendaftaran Warung';
   }
 }

@@ -105,8 +105,11 @@ function previewAvatar(input) {
 function togglePasswordSection() {
   const section = document.getElementById('password-section');
   const icon = document.getElementById('pw-toggle-icon');
+  const btn = document.getElementById('pw-toggle-btn');
   section.classList.toggle('hidden');
-  icon.textContent = section.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+  const isOpen = !section.classList.contains('hidden');
+  icon.textContent = isOpen ? 'expand_less' : 'expand_more';
+  if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
 
 async function handleChangePassword() {
@@ -162,7 +165,7 @@ async function loadMyApplications() {
     if (umkmApps.length === 0 && stallApps.length === 0) {
       container.innerHTML = `
         <div class="text-center py-6 px-4 rounded-xl bg-surface-container-low border border-dashed border-slate-200">
-          <span class="material-symbols-outlined text-2xl text-outline mb-1">inbox</span>
+          <span class="material-symbols-outlined text-2xl text-on-surface-variant mb-1" aria-hidden="true">inbox</span>
           <p class="text-xs font-medium text-on-surface-variant">Belum ada pengajuan UMKM atau Warung</p>
         </div>
       `;
@@ -198,7 +201,7 @@ async function loadMyApplications() {
           ${needsRelogin ? `
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-container text-xs text-tertiary">
             <span>Warung disetujui! Login ulang untuk membuka Dashboard Penjual.</span>
-            <button onclick="logout()" class="px-3 py-1 rounded-lg bg-tertiary text-on-tertiary font-semibold hover:bg-on-tertiary-container transition">Login Ulang</button>
+            <button type="button" onclick="logout()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-tertiary text-on-tertiary font-semibold hover:bg-on-tertiary-container transition-colors">Login Ulang</button>
           </div>
           ` : ''}
         </div>
@@ -206,6 +209,6 @@ async function loadMyApplications() {
       })
     ].join('');
   } catch (error) {
-    container.innerHTML = '<p class="text-xs text-error">Gagal memuat pengajuan</p>';
+    container.innerHTML = renderErrorState('Gagal memuat data pengajuan.', 'loadMyApplications()');
   }
 }

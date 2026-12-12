@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","on-secondary-container":"#1a4773","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","on-tertiary-container":"#00512c","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#8c1212","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
 <link rel="stylesheet" href="css/polish.css"/>
 <style>
-  .progress-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .3s}
+  .progress-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background-color .3s,color .3s}
   .progress-dot.active{background:#006d3e;color:#fff;box-shadow:0 2px 6px rgba(0,109,62,.25)}
-  .progress-dot.inactive{background:#e0e3e6;color:#8d7168}
+  .progress-dot.inactive{background:#e0e3e6;color:#594139}
   .progress-dot.cancelled{background:#ba1a1a;color:#fff}
   .progress-line{height:3px;flex:1;transition:background .3s;border-radius:9999px}
   .progress-line.active{background:#006d3e}
@@ -24,44 +24,45 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </style>
 </head>
 <body class="bg-surface-container-low min-h-screen font-sans antialiased pb-20">
+<a href="#main-content" class="kk-skip-link">Lewati ke daftar pesanan</a>
 <!-- Top Bar -->
 <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
   <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2 min-w-0">
-      <a href="index.html" class="p-2 -ml-2 hover:bg-surface-container rounded-full transition flex-shrink-0">
-        <span class="material-symbols-outlined text-on-surface">arrow_back</span>
+      <a href="index.html" aria-label="Kembali ke beranda" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 -ml-2 hover:bg-surface-container rounded-full transition-colors flex-shrink-0">
+        <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
       </a>
       <h1 class="text-base font-semibold text-on-surface truncate">Pesanan Saya</h1>
     </div>
     <div class="hidden sm:flex items-center gap-1.5 flex-shrink-0">
-      <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition">
-        <span class="material-symbols-outlined text-[16px]">home</span>Beranda
+      <a href="index.html" class="inline-flex items-center gap-1 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">home</span>Beranda
       </a>
-      <a href="orders.html" aria-current="page" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 transition whitespace-nowrap">
-        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">receipt_long</span>
+      <a href="orders.html" aria-current="page" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 transition-colors whitespace-nowrap">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">receipt_long</span>
         <span>Pesanan Saya</span>
         <span data-orders-badge class="hidden min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
       </a>
-      <a href="profile.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition">
-        <span class="material-symbols-outlined text-[16px]">person</span>Profil
+      <a href="profile.html" class="inline-flex items-center gap-1 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>Profil
       </a>
     </div>
   </div>
 </header>
 
 <!-- Tabs -->
-<div class="sticky top-14 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-slate-200/80">
+<div class="sticky top-14 z-30 bg-surface-container-lowest border-b border-slate-200/80">
   <div class="max-w-3xl mx-auto px-4 flex">
-    <button onclick="switchOrderTab('active')" id="tab-active" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-primary text-primary transition">Aktif</button>
-    <button onclick="switchOrderTab('history')" id="tab-history" class="flex-1 py-3 text-sm font-semibold text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition">Riwayat</button>
+    <button type="button" onclick="switchOrderTab('active')" id="tab-active" class="flex-1 min-h-[44px] py-3 text-sm font-semibold text-center border-b-2 border-primary text-primary transition-colors">Aktif</button>
+    <button type="button" onclick="switchOrderTab('history')" id="tab-history" class="flex-1 min-h-[44px] py-3 text-sm font-semibold text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors">Riwayat</button>
   </div>
 </div>
 
-<main class="max-w-3xl mx-auto px-4 py-5">
+<main id="main-content" class="max-w-3xl mx-auto px-4 py-5">
   <div id="orders-container" class="space-y-4"></div>
   <div id="orders-empty" class="hidden bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-14 px-6">
     <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
-      <span class="material-symbols-outlined text-3xl text-outline">receipt_long</span>
+      <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">receipt_long</span>
     </div>
     <p class="text-sm font-bold text-on-surface mb-1">Belum ada pesanan</p>
     <p class="text-xs text-on-surface-variant">Pesanan yang Anda buat akan muncul di sini.</p>
@@ -69,11 +70,11 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </main>
 
 <!-- Rating Modal -->
-<div id="rating-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="rating-modal" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
   <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-sm overflow-hidden max-h-[90vh] overflow-y-auto">
     <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
-      <h3 class="font-bold text-on-surface">Beri Rating</h3>
-      <button onclick="closeRatingModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+      <h3 id="rating-modal-title" class="font-bold text-on-surface">Beri Rating</h3>
+      <button type="button" onclick="closeRatingModal()" aria-label="Tutup modal rating" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center hover:bg-surface-container rounded-full transition-colors"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
     <div class="px-6 py-5 space-y-4">
       <input type="hidden" id="rating-stall-id"/>
@@ -85,11 +86,11 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
       <div class="flex items-center gap-2 pt-2 border-t border-surface-container">
         <input type="checkbox" id="rating-anonymous" class="rounded text-primary focus:ring-primary h-4 w-4 border-surface-container-highest"/>
-        <label for="rating-anonymous" class="text-sm font-medium text-on-surface">Sembunyikan nama (Anonim)</label>
+        <label for="rating-anonymous" class="text-sm font-medium text-on-surface py-1.5">Sembunyikan nama (Anonim)</label>
       </div>
 
-      <button onclick="submitRating()" id="rating-submit-btn"
-        class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">
+      <button type="button" onclick="submitRating()" id="rating-submit-btn"
+        class="w-full min-h-[44px] bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition-colors">
         Kirim Rating
       </button>
     </div>
@@ -97,21 +98,21 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- QRIS Payment & Upload Proof Modal -->
-<div id="payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+<div id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center sm:p-4">
   <div class="modal-panel bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl border border-slate-200/80 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
     <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <div>
-        <h3 class="font-bold text-on-surface text-base">Pembayaran QRIS KantinKu</h3>
+        <h3 id="payment-modal-title" class="font-bold text-on-surface text-base">Pembayaran QRIS KantinKu</h3>
         <p id="pay-modal-order-id" class="text-[11px] text-on-surface-variant font-mono"></p>
       </div>
-      <button onclick="closePaymentModal()" class="p-1.5 hover:bg-surface-container rounded-full transition">
-        <span class="material-symbols-outlined">close</span>
+      <button type="button" onclick="closePaymentModal()" aria-label="Tutup modal pembayaran" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center hover:bg-surface-container rounded-full transition-colors">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </div>
     <div class="p-5 space-y-4 overflow-y-auto flex-1">
       <!-- 30-Minute Deadline Info -->
       <div class="bg-amber-50 border border-amber-200/90 rounded-xl p-3 flex items-start gap-2.5">
-        <span class="material-symbols-outlined text-amber-700 text-[20px] mt-0.5 flex-shrink-0">schedule</span>
+        <span class="material-symbols-outlined text-amber-700 text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
         <div class="text-xs text-amber-900">
           <p class="font-semibold">Batas Waktu Pembayaran: 30 Menit</p>
           <p class="mt-0.5">Pesanan otomatis dibatalkan jika bukti pembayaran belum diunggah dalam <strong>30 menit</strong> sejak checkout. <span id="pay-modal-deadline" class="font-semibold tabular-nums"></span></p>
@@ -130,8 +131,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         <!-- Card Header -->
         <div class="bg-gradient-to-r from-secondary/10 via-surface-container-low to-primary/5 px-4 py-3.5 border-b border-slate-200/80 flex flex-col items-center text-center gap-1.5">
           <span class="kk-pill px-3 py-1 text-[11px] bg-secondary text-on-secondary shadow-sm tracking-wide">
-            <span class="material-symbols-outlined text-[14px]">qr_code_2</span>
-            QRIS Admin KantinKu — GoPay Merchant
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code_2</span>
+            QRIS Admin KantinKu (GoPay Merchant)
           </span>
           <div>
             <p class="text-sm font-bold text-on-surface leading-tight">PEONIEZ TREATS, PONDOK ME</p>
@@ -142,10 +143,10 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
         <!-- QR Code Area -->
         <div class="p-4 sm:p-5 bg-surface-container-low/50 flex flex-col items-center">
           <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-md w-full max-w-[248px]">
-            <img id="pay-modal-qris-img" src="assets/qris-admin-kantinku.png" alt="QRIS Admin KantinKu — GoPay Merchant (PEONIEZ TREATS, PONDOK ME)" class="w-full aspect-square h-auto rounded-xl block"/>
+            <img id="pay-modal-qris-img" src="assets/qris-admin-kantinku.png" width="756" height="756" alt="QRIS Admin KantinKu (GoPay Merchant - PEONIEZ TREATS, PONDOK ME)" class="w-full aspect-square h-auto rounded-xl block"/>
           </div>
           <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/80 shadow-sm text-xs font-semibold text-on-surface">
-            <span class="material-symbols-outlined text-[16px] text-primary">qr_code_scanner</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">qr_code_scanner</span>
             <span>Scan untuk Bayar</span>
           </div>
           <p class="text-[11px] text-on-surface-variant text-center mt-1.5">Menerima pembayaran QRIS dari semua bank &amp; e-wallet (GoPay, BCA, Mandiri, BNI, BRI, dll.).</p>
@@ -174,8 +175,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
       <!-- Existing Proof Indicator -->
       <div id="pay-modal-existing-proof" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-2">
         <p class="font-semibold flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
-          Bukti bayar sudah diunggah — Menunggu Konfirmasi Admin
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span>
+          Bukti bayar sudah diunggah: Menunggu Konfirmasi Admin
         </p>
         <img id="pay-modal-existing-img" src="" alt="Bukti pembayaran" class="w-full max-h-40 object-contain rounded-lg bg-white border border-blue-100"/>
         <p class="text-[11px] text-blue-700">Jika salah unggah, Anda masih dapat mengganti bukti pembayaran di bawah sebelum diverifikasi Admin.</p>
@@ -194,8 +195,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
           <img id="payment-proof-img" src="" alt="Pratinjau bukti transfer" class="w-full max-h-48 object-contain rounded-xl border border-surface-container-high bg-white"/>
         </div>
         <button type="submit" id="payment-proof-submit-btn"
-          class="w-full bg-primary hover:bg-on-primary-container text-on-primary font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[20px]">upload</span>
+          class="w-full min-h-[44px] bg-primary hover:bg-on-primary-container text-on-primary font-semibold py-3 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload</span>
           Kirim Bukti Pembayaran
         </button>
       </form>
@@ -204,11 +205,11 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Buyer Proof Image Preview Modal -->
-<div id="buyer-proof-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
+<div id="buyer-proof-viewer-modal" role="dialog" aria-modal="true" aria-labelledby="buyer-proof-viewer-title" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4" onclick="closeBuyerProofViewer()">
   <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
     <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
-      <h3 class="font-bold text-on-surface text-sm">Bukti Pembayaran</h3>
-      <button onclick="closeBuyerProofViewer()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+      <h3 id="buyer-proof-viewer-title" class="font-bold text-on-surface text-sm">Bukti Pembayaran</h3>
+      <button type="button" onclick="closeBuyerProofViewer()" aria-label="Tutup pratinjau bukti pembayaran" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center hover:bg-surface-container rounded-full transition-colors"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
     <div class="p-4 overflow-y-auto flex items-center justify-center bg-surface-container-low">
       <img id="buyer-proof-viewer-img" src="" alt="Bukti pembayaran" class="max-w-full max-h-[72vh] object-contain rounded-xl"/>
@@ -217,20 +218,20 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Bottom Nav -->
-<nav class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-30 sm:hidden">
+<nav aria-label="Navigasi utama" class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-30 sm:hidden">
   <div class="flex items-center justify-around h-16">
-    <a href="index.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
-      <span class="material-symbols-outlined text-[24px]">home</span><span class="text-[10px] font-medium">Beranda</span>
+    <a href="index.html" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span><span class="text-[11px] font-medium">Beranda</span>
     </a>
-    <a href="orders.html" aria-current="page" class="flex flex-col items-center gap-0.5 text-primary">
+    <a href="orders.html" aria-current="page" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-primary">
       <span class="relative inline-flex">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1">receipt_long</span>
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">receipt_long</span>
         <span data-orders-badge class="hidden absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
       </span>
-      <span class="text-[10px] font-semibold">Pesanan</span>
+      <span class="text-[11px] font-semibold">Pesanan</span>
     </a>
-    <a href="profile.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
-      <span class="material-symbols-outlined text-[24px]">person</span><span class="text-[10px] font-medium">Profil</span>
+    <a href="profile.html" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span><span class="text-[11px] font-medium">Profil</span>
     </a>
   </div>
 </nav>

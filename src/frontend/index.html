@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","on-secondary-container":"#1a4773","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","on-tertiary-container":"#00512c","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#8c1212","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
 <link rel="stylesheet" href="css/polish.css"/>
 <style>
@@ -19,46 +19,47 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </style>
 </head>
 <body class="bg-surface-container-low min-h-screen font-sans antialiased pb-20">
+<a href="#main-content" class="kk-skip-link">Lewati ke konten utama</a>
 <!-- Top Nav -->
 <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
     <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-primary text-[28px]" style="font-variation-settings:'FILL' 1">restaurant</span>
+      <span class="material-symbols-outlined text-primary text-[28px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">restaurant</span>
       <span class="text-xl font-bold text-primary">KantinKu</span>
     </div>
     <!-- Search -->
     <div class="hidden sm:flex flex-1 max-w-md mx-2 lg:mx-4 min-w-0">
       <div class="relative w-full">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-        <input id="search-input" type="text" placeholder="Cari UMKM..."
-          class="w-full pl-10 pr-4 py-2 bg-surface-container rounded-full text-sm border-none focus:ring-2 focus:ring-primary transition"/>
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+        <input id="search-input" type="text" placeholder="Cari UMKM..." aria-label="Cari kantin atau UMKM"
+          class="w-full pl-10 pr-4 py-2 bg-surface-container rounded-full text-sm border-none focus:ring-2 focus:ring-primary transition-colors"/>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
       <!-- Direct Orders Shortcut (Desktop & Tablet) -->
       <div class="hidden sm:flex items-center">
         <a href="orders.html" data-nav-orders
-          class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-on-surface bg-surface-container-lowest border border-slate-200/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 shadow-sm transition whitespace-nowrap">
-          <span class="material-symbols-outlined text-[18px] text-primary">receipt_long</span>
+          class="hidden items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-on-surface bg-surface-container-lowest border border-slate-200/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 shadow-sm transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">receipt_long</span>
           <span>Pesanan Saya</span>
           <span data-orders-badge class="hidden min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
         </a>
       </div>
       <!-- Cart -->
-      <button id="home-cart-btn" onclick="showToast('Pilih resto terlebih dahulu untuk melihat keranjang', 'info')" class="relative p-2 flex items-center justify-center hover:bg-surface-container rounded-full transition" title="Keranjang">
-        <span class="material-symbols-outlined text-on-surface">shopping_cart</span>
-        <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 w-5 h-5 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+      <button id="home-cart-btn" type="button" onclick="showToast('Pilih resto terlebih dahulu untuk melihat keranjang', 'info')" class="relative min-w-[44px] min-h-[44px] p-2 flex items-center justify-center hover:bg-surface-container rounded-full transition-colors" title="Keranjang" aria-label="Keranjang belanja">
+        <span class="material-symbols-outlined text-on-surface" aria-hidden="true">shopping_cart</span>
+        <span id="cart-badge" class="hidden absolute top-0.5 right-0.5 w-5 h-5 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
       </button>
       <!-- Guest Login Button -->
-      <a id="guest-login-btn" href="login.html" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary text-xs sm:text-sm font-semibold hover:bg-on-primary-container transition shadow-sm">
-        <span class="material-symbols-outlined text-[18px]">login</span>
+      <a id="guest-login-btn" href="login.html" class="hidden inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-xs sm:text-sm font-semibold hover:bg-on-primary-container transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
         Masuk
       </a>
       <!-- User Menu -->
       <div class="relative" id="user-menu-wrapper">
-        <button id="user-menu-btn" class="flex items-center gap-2 p-1.5 hover:bg-surface-container rounded-full transition">
+        <button id="user-menu-btn" type="button" aria-label="Menu pengguna" aria-expanded="false" aria-controls="user-dropdown" class="flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] p-1.5 hover:bg-surface-container rounded-full transition-colors">
           <div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center overflow-hidden">
-            <img id="user-avatar" src="" alt="" class="w-full h-full object-cover hidden"/>
+            <img id="user-avatar" src="" alt="Foto profil" width="32" height="32" class="w-full h-full object-cover hidden"/>
             <span id="user-initial" class="text-sm font-bold text-primary"></span>
           </div>
         </button>
@@ -67,15 +68,15 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
             <p id="user-fullname" class="text-sm font-semibold text-on-surface"></p>
             <p id="user-role" class="text-xs text-on-surface-variant"></p>
           </div>
-          <a href="profile.html" class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface hover:bg-surface-container transition">
-            <span class="material-symbols-outlined text-[20px]">person</span>Profil Saya
+          <a href="profile.html" class="flex items-center gap-3 min-h-[44px] px-4 py-2.5 text-sm text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>Profil Saya
           </a>
-          <a href="orders.html" class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface hover:bg-surface-container transition">
-            <span class="material-symbols-outlined text-[20px]">receipt_long</span>Pesanan Saya
+          <a href="orders.html" class="flex items-center gap-3 min-h-[44px] px-4 py-2.5 text-sm text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>Pesanan Saya
           </a>
           <hr class="my-1 border-surface-container"/>
-          <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-error hover:bg-error-container/30 transition">
-            <span class="material-symbols-outlined text-[20px]">logout</span>Keluar
+          <button type="button" onclick="logout()" class="w-full flex items-center gap-3 min-h-[44px] px-4 py-2.5 text-sm text-error hover:bg-error-container/30 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar
           </button>
         </div>
       </div>
@@ -84,23 +85,23 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   <!-- Mobile Search -->
   <div class="sm:hidden px-4 pb-3">
     <div class="relative">
-      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-      <input id="search-input-mobile" type="text" placeholder="Cari UMKM..."
-        class="w-full pl-10 pr-4 py-2.5 bg-surface-container rounded-full text-sm border-none focus:ring-2 focus:ring-primary transition"/>
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+      <input id="search-input-mobile" type="text" placeholder="Cari UMKM..." aria-label="Cari kantin atau UMKM"
+        class="w-full pl-10 pr-4 py-2.5 bg-surface-container rounded-full text-sm border-none focus:ring-2 focus:ring-primary transition-colors"/>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 pt-6">
+<main id="main-content" class="max-w-6xl mx-auto px-4 pt-6">
   <!-- Hero -->
   <section class="mb-8">
-    <h2 class="text-2xl sm:text-3xl font-bold text-on-surface mb-1">Temukan Kantin & UMKM</h2>
+    <h1 class="text-2xl sm:text-3xl font-bold text-on-surface mb-1">Temukan Kantin &amp; UMKM</h1>
     <p class="text-sm text-on-surface-variant">Pilih lokasi kantin untuk mulai pesan makanan</p>
   </section>
 
   <!-- City Filters -->
   <div class="mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide" id="city-filters">
-    <button onclick="filterByCity('')" class="chip-active whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition" data-city="">
+    <button type="button" onclick="filterByCity('')" class="chip-active whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition-colors" data-city="">
       Semua
     </button>
   </div>
@@ -116,7 +117,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
   <!-- Empty State -->
   <div id="empty-state" class="hidden bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-14 px-6">
     <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
-      <span class="material-symbols-outlined text-3xl text-outline">search_off</span>
+      <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">search_off</span>
     </div>
     <p class="text-base font-bold text-on-surface mb-1">Tidak ditemukan</p>
     <p class="text-xs sm:text-sm text-on-surface-variant">Coba ubah kata kunci atau filter pencarian</p>
@@ -124,22 +125,22 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </main>
 
 <!-- Bottom Nav -->
-<nav class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-40 sm:hidden">
+<nav aria-label="Navigasi utama" class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high z-40 sm:hidden">
   <div class="flex items-center justify-around h-16">
-    <a href="index.html" class="flex flex-col items-center gap-0.5 text-primary">
-      <span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1">home</span>
-      <span class="text-[10px] font-semibold">Beranda</span>
+    <a href="index.html" aria-current="page" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-primary">
+      <span class="material-symbols-outlined text-[24px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">home</span>
+      <span class="text-[11px] font-semibold">Beranda</span>
     </a>
-    <a href="orders.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
+    <a href="orders.html" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
       <span class="relative inline-flex">
-        <span class="material-symbols-outlined text-[24px]">receipt_long</span>
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
         <span data-orders-badge class="hidden absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
       </span>
-      <span class="text-[10px] font-medium">Pesanan</span>
+      <span class="text-[11px] font-medium">Pesanan</span>
     </a>
-    <a href="profile.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant">
-      <span class="material-symbols-outlined text-[24px]">person</span>
-      <span class="text-[10px] font-medium">Profil</span>
+    <a href="profile.html" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+      <span class="text-[11px] font-medium">Profil</span>
     </a>
   </div>
 </nav>

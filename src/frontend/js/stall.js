@@ -21,11 +21,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (stallsEl) {
       stallsEl.innerHTML = `
         <div class="text-center py-20">
-          <span class="material-symbols-outlined text-6xl text-error mb-4">link_off</span>
+          <span class="material-symbols-outlined text-6xl text-error mb-4" aria-hidden="true">link_off</span>
           <h2 class="text-xl font-bold text-on-surface mb-2">Halaman Tidak Ditemukan</h2>
           <p class="text-sm text-on-surface-variant mb-6">Warung tidak dapat dimuat karena ID tidak ditemukan di URL. Pastikan Anda mengakses halaman ini melalui daftar kantin.</p>
-          <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-xl font-semibold hover:bg-primary-container transition shadow-md">
-            <span class="material-symbols-outlined text-[20px]">home</span>
+          <a href="index.html" class="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 bg-primary text-on-primary rounded-xl font-semibold hover:bg-on-primary-container transition-colors shadow-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
             Kembali ke Beranda
           </a>
         </div>
@@ -54,22 +54,22 @@ async function loadStallDetail(stallId) {
     // Render Stall header
     headerEl.innerHTML = `
       <div class="mb-4">
-        <a href="menu.html?umkmId=${stall.umkm_location_id}" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors -ml-3">
-          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <a href="menu.html?umkmId=${stall.umkm_location_id}" class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-primary hover:bg-primary/10 px-3 py-2 rounded-lg transition-colors -ml-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           Kembali ke Kantin
         </a>
       </div>
       <div class="relative rounded-2xl overflow-hidden bg-surface shadow-sm border border-surface-container-high ring-2 ring-primary/20">
         <div class="h-56 sm:h-72 bg-surface-container overflow-hidden">
           <img src="${stall.photo_url ? (stall.photo_url.startsWith('http') ? stall.photo_url : API_BASE_URL.replace('/api','') + stall.photo_url) : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800'}"
-               alt="${stall.name}" class="w-full h-full object-cover"
+               alt="${stall.name}" width="800" height="288" class="w-full h-full object-cover"
                onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800'"/>
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
         </div>
         <div class="absolute bottom-0 left-0 right-0 p-5 text-white">
-          <span class="inline-block px-2.5 py-1 bg-primary text-on-primary text-[10px] font-bold rounded-md mb-2">HALAMAN WARUNG</span>
+          <span class="inline-block px-2.5 py-1 bg-primary text-on-primary text-[11px] font-bold rounded-md mb-2">HALAMAN WARUNG</span>
           <h2 class="text-2xl font-bold mb-1">${stall.name}</h2>
-          <p class="text-sm opacity-90">${stall.description || 'Menyediakan berbagai menu lezat.'}</p>
+          <p class="text-sm opacity-95">${stall.description || 'Menyediakan berbagai menu lezat.'}</p>
         </div>
       </div>
     `;
@@ -79,13 +79,7 @@ async function loadStallDetail(stallId) {
   } catch (error) {
     console.error('Failed to load Stall:', error);
     headerEl.innerHTML = '';
-    stallsEl.innerHTML = `
-      <div class="text-center py-16">
-        <span class="material-symbols-outlined text-5xl text-error mb-3">error</span>
-        <p class="text-sm text-on-surface-variant">Gagal memuat data warung</p>
-        <button onclick="location.reload()" class="mt-3 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm">Coba Lagi</button>
-      </div>
-    `;
+    stallsEl.innerHTML = renderErrorState('Gagal memuat data warung.', 'location.reload()');
   }
 }
 
@@ -107,8 +101,8 @@ async function loadStallMenus(stalls) {
           <h3 class="font-bold text-on-surface text-lg">Semua Menu</h3>
           ${stallData.whatsapp_number ? `
             <a href="https://wa.me/${stallData.whatsapp_number.replace(/^0/,'62')}?text=${encodeURIComponent(`Halo ${stallData.name}, saya ingin bertanya...`)}"
-               target="_blank" class="p-2 hover:bg-tertiary/10 rounded-full transition ml-2" title="Hubungi via WhatsApp">
-              <span class="material-symbols-outlined text-tertiary text-[20px]">chat</span>
+               target="_blank" rel="noopener noreferrer" aria-label="Hubungi ${stallData.name} via WhatsApp" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 hover:bg-tertiary/10 rounded-full transition-colors ml-2" title="Hubungi via WhatsApp">
+              <span class="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">chat</span>
             </a>
           ` : ''}
         </div>
@@ -139,11 +133,11 @@ function renderMenuCard(menu, stall) {
     : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
 
   return `
-    <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm transition-all duration-200 ${!canBuy ? 'opacity-60' : ''}" data-menu-id="${menu.id}">
+    <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm transition-shadow duration-200 ${!canBuy ? 'opacity-60' : ''}" data-menu-id="${menu.id}">
       <div class="relative h-48 bg-surface-container overflow-hidden">
-        <img src="${imgUrl}" alt="${menu.name}" class="w-full h-full object-cover"
+        <img src="${imgUrl}" alt="${menu.name}" width="300" height="192" loading="lazy" class="w-full h-full object-cover"
              onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300'"/>
-        ${!canBuy ? `<div class="absolute inset-0 bg-surface/60 flex items-center justify-center"><span class="bg-error text-on-error text-[10px] font-bold px-2.5 py-1 rounded-full">${!isOpen ? 'TOKO TUTUP' : 'HABIS'}</span></div>` : ''}
+        ${!canBuy ? `<div class="absolute inset-0 bg-surface/60 flex items-center justify-center"><span class="bg-error text-on-error text-[11px] font-bold px-2.5 py-1 rounded-full">${!isOpen ? 'TOKO TUTUP' : 'HABIS'}</span></div>` : ''}
       </div>
       <div class="p-3.5">
         <h4 class="font-semibold text-on-surface text-sm mb-0.5 line-clamp-1">${menu.name}</h4>
@@ -151,7 +145,7 @@ function renderMenuCard(menu, stall) {
           <p class="text-primary font-bold text-sm tabular-nums">${formatRupiah(menu.price)}</p>
           ${menu.average_rating ? `
             <div class="flex items-center gap-0.5 bg-amber-50 px-1.5 py-0.5 rounded text-amber-700">
-              <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1">star</span>
+              <span class="material-symbols-outlined text-[12px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1">star</span>
               <span class="text-[11px] font-bold">${Number(menu.average_rating).toFixed(1)}</span>
             </div>
           ` : ''}
@@ -167,15 +161,15 @@ function renderMenuCard(menu, stall) {
              data-can-buy="${canBuy}"
              data-is-open="${isOpen}">
         ${canBuy ? (inCart ? `
-            <button onclick="openCheckoutModal()" class="w-full bg-tertiary text-on-tertiary text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">check_circle</span> Di Keranjang (${inCart.quantity})
+            <button type="button" onclick="openCheckoutModal()" class="w-full min-h-[44px] bg-tertiary hover:bg-on-tertiary-container text-on-tertiary text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> Di Keranjang (${inCart.quantity})
             </button>
         ` : `
-          <button onclick="handleAddToCart('${menu.id}', '${stall.id}', '${stall.name.replace(/'/g,"\\'")}', '${menu.name.replace(/'/g,"\\'")}', ${menu.price}, '${imgUrl.replace(/'/g,"\\'")}')"
-            class="w-full bg-primary hover:bg-on-primary-container text-on-primary text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Tambah
+          <button type="button" onclick="handleAddToCart('${menu.id}', '${stall.id}', '${stall.name.replace(/'/g,"\\'")}', '${menu.name.replace(/'/g,"\\'")}', ${menu.price}, '${imgUrl.replace(/'/g,"\\'")}')"
+            class="w-full min-h-[44px] bg-primary hover:bg-on-primary-container text-on-primary text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_shopping_cart</span> Tambah
           </button>
-        `) : `<button disabled class="w-full bg-surface-container text-on-surface-variant text-xs font-medium py-2 rounded-lg cursor-not-allowed">${!isOpen ? 'Toko Tutup' : 'Tidak Tersedia'}</button>`}
+        `) : `<button type="button" disabled class="w-full min-h-[44px] bg-surface-container text-on-surface-variant text-xs font-medium py-2.5 rounded-lg cursor-not-allowed">${!isOpen ? 'Toko Tutup' : 'Tidak Tersedia'}</button>`}
         </div>
       </div>
     </div>
@@ -244,9 +238,9 @@ function refreshMenuCards() {
     
     if (canBuy) {
       if (inCart) {
-        container.innerHTML = `<button onclick="openCheckoutModal()" class="w-full bg-tertiary text-on-tertiary text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]">check_circle</span> Di Keranjang (${inCart.quantity})</button>`;
+        container.innerHTML = `<button type="button" onclick="openCheckoutModal()" class="w-full min-h-[44px] bg-tertiary hover:bg-on-tertiary-container text-on-tertiary text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> Di Keranjang (${inCart.quantity})</button>`;
       } else {
-        container.innerHTML = `<button onclick="handleAddToCart('${menuId}', '${stallId}', '${stallName}', '${menuName}', ${price}, '${imgUrl}')" class="w-full bg-primary hover:bg-on-primary-container text-on-primary text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Tambah</button>`;
+        container.innerHTML = `<button type="button" onclick="handleAddToCart('${menuId}', '${stallId}', '${stallName}', '${menuName}', ${price}, '${imgUrl}')" class="w-full min-h-[44px] bg-primary hover:bg-on-primary-container text-on-primary text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_shopping_cart</span> Tambah</button>`;
       }
     }
   });
@@ -299,38 +293,40 @@ function openCheckoutModal() {
     return `
       <div class="space-y-3">
         <h3 class="font-bold text-on-surface text-sm flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary text-[18px]">storefront</span>
+          <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">storefront</span>
           ${group.stallName}
         </h3>
         ${group.items.map(item => `
-          <div class="flex gap-3 bg-surface-container-low rounded-xl p-3">
-            <img src="${item.photoUrl || ''}" class="w-14 h-14 rounded-lg object-cover flex-shrink-0"
-                 onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=100'"/>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-on-surface line-clamp-1">${item.name}</p>
-                <p class="text-xs text-primary font-semibold mb-1">${formatRupiah(item.price)}</p>
-                <div class="flex items-center gap-2 bg-surface rounded-lg p-0.5 inline-flex border border-surface-container-high">
-                  <button onclick="handleUpdateQty('${item.menuItemId}', -1, '${item.stallId}', '${item.stallName.replace(/'/g,"\\'")}', '${item.name.replace(/'/g,"\\'")}', ${item.price}, '${item.photoUrl}')" class="w-6 h-6 rounded bg-surface-container flex items-center justify-center hover:bg-error-container transition"><span class="material-symbols-outlined text-[14px]">remove</span></button>
-                  <span class="text-xs font-bold w-4 text-center">${item.quantity}</span>
-                  <button onclick="handleUpdateQty('${item.menuItemId}', 1, '${item.stallId}', '${item.stallName.replace(/'/g,"\\'")}', '${item.name.replace(/'/g,"\\'")}', ${item.price}, '${item.photoUrl}')" class="w-6 h-6 rounded bg-surface-container flex items-center justify-center hover:bg-tertiary-container transition"><span class="material-symbols-outlined text-[14px]">add</span></button>
-                </div>
-              <input type="text" placeholder="Catatan (opsional)..." maxlength="100"
-                class="w-full mt-1.5 px-2.5 py-1.5 text-[11px] border border-surface-container-highest rounded-lg bg-surface focus:ring-1 focus:ring-primary"
-                value="${item.notes || ''}"
-                onchange="handleUpdateNotes('${item.menuItemId}', this.value)"/>
+          <div class="bg-surface-container-low rounded-xl p-3 space-y-2.5">
+            <div class="flex gap-3 items-start">
+              <img src="${item.photoUrl || ''}" alt="${item.name}" width="56" height="56" class="w-14 h-14 rounded-lg object-cover flex-shrink-0"
+                   onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=100'"/>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-on-surface line-clamp-1">${item.name}</p>
+                <p class="text-xs text-primary font-semibold tabular-nums">${formatRupiah(item.price)}</p>
+              </div>
+              <p class="text-sm font-bold text-on-surface whitespace-nowrap tabular-nums">${formatRupiah(item.price * item.quantity)}</p>
             </div>
-            <div class="flex flex-col items-end justify-between">
-              <button onclick="removeFromCart('${item.menuItemId}');openCheckoutModal();updateCartUI();"
-                class="p-1 text-error hover:bg-error-container/30 rounded transition">
-                <span class="material-symbols-outlined text-[18px]">delete</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1 bg-surface rounded-xl p-0.5 border border-surface-container-high">
+                <button type="button" aria-label="Kurangi jumlah ${item.name}" onclick="handleUpdateQty('${item.menuItemId}', -1, '${item.stallId}', '${item.stallName.replace(/'/g,"\\'")}', '${item.name.replace(/'/g,"\\'")}', ${item.price}, '${item.photoUrl}')" class="min-w-[44px] min-h-[44px] rounded-lg bg-surface-container flex items-center justify-center hover:bg-error-container transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span></button>
+                <span class="text-sm font-bold min-w-[28px] text-center tabular-nums">${item.quantity}</span>
+                <button type="button" aria-label="Tambah jumlah ${item.name}" onclick="handleUpdateQty('${item.menuItemId}', 1, '${item.stallId}', '${item.stallName.replace(/'/g,"\\'")}', '${item.name.replace(/'/g,"\\'")}', ${item.price}, '${item.photoUrl}')" class="min-w-[44px] min-h-[44px] rounded-lg bg-surface-container flex items-center justify-center hover:bg-tertiary-container transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span></button>
+              </div>
+              <button type="button" aria-label="Hapus ${item.name} dari keranjang" onclick="removeFromCart('${item.menuItemId}');openCheckoutModal();updateCartUI();"
+                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-error hover:bg-error-container/30 rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
               </button>
-              <p class="text-sm font-bold text-on-surface">${formatRupiah(item.price * item.quantity)}</p>
             </div>
+            <input type="text" placeholder="Catatan (opsional)..." aria-label="Catatan untuk ${item.name}" maxlength="100"
+              class="w-full px-3 py-2 text-xs border border-surface-container-highest rounded-lg bg-surface focus:ring-1 focus:ring-primary"
+              value="${item.notes || ''}"
+              onchange="handleUpdateNotes('${item.menuItemId}', this.value)"/>
           </div>
         `).join('')}
         <div class="flex justify-between text-sm px-1">
           <span class="text-on-surface-variant">Subtotal</span>
-          <span class="font-semibold text-on-surface">${formatRupiah(subtotal)}</span>
+          <span class="font-semibold text-on-surface tabular-nums">${formatRupiah(subtotal)}</span>
         </div>
       </div>
     `;
@@ -418,15 +414,15 @@ async function openReviewsModal(stallId) {
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center overflow-hidden">
-              ${r.user_avatar ? `<img src="${API_BASE_URL.replace('/api','')}${r.user_avatar}" class="w-full h-full object-cover"/>` : '<span class="material-symbols-outlined text-[16px] text-primary">person</span>'}
+              ${r.user_avatar ? `<img src="${API_BASE_URL.replace('/api','')}${r.user_avatar}" alt="Avatar ${r.user_name || 'Pembeli'}" width="32" height="32" loading="lazy" class="w-full h-full object-cover"/>` : '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">person</span>'}
             </div>
             <div>
               <p class="text-sm font-semibold text-on-surface">${r.user_name}</p>
-              <p class="text-[10px] text-on-surface-variant">${timeAgo(r.created_at)}</p>
+              <p class="text-[11px] text-on-surface-variant">${timeAgo(r.created_at)}</p>
             </div>
           </div>
-          <div class="flex items-center gap-0.5 text-amber-500">
-            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1">star</span>
+          <div class="flex items-center gap-0.5 text-amber-700">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1">star</span>
             <span class="text-xs font-bold text-on-surface">${r.stars}</span>
           </div>
         </div>
@@ -435,7 +431,7 @@ async function openReviewsModal(stallId) {
       </div>
     `).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-center text-sm text-error py-8">Gagal memuat ulasan.</p>';
+    list.innerHTML = renderErrorState('Gagal memuat ulasan warung.', `openReviewsModal('${stallId}')`);
   }
 }
 
