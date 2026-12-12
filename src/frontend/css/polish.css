@@ -1,5 +1,5 @@
 /* ============================================================
- * KantinKu — Shared UI/UX Visual Polish
+ * KantinKu - Shared UI/UX Visual Polish
  * Preserves team Material-3 palette (#ab3500 / #24619d / #006d3e)
  * while elevating typography, contrast, shadows, scrollbars,
  * modals, badges, and micro-interactions.
@@ -25,6 +25,47 @@ html {
 body {
   font-family: var(--kk-font-sans);
   text-rendering: optimizeLegibility;
+}
+
+/* ── Interactive Cursor Affordance & Skip Link ───────────── */
+a[href],
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='switch']:not([aria-disabled='true']),
+select:not(:disabled),
+label[for],
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='file']:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.kk-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100000;
+  background: var(--kk-primary);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+  transition: top 0.15s ease;
+}
+
+.kk-skip-link:focus {
+  top: 16px;
 }
 
 /* ── Tabular Numerals for Prices, Metrics, Timers, & Codes ── */
@@ -85,6 +126,23 @@ nav.fixed.bottom-0 {
   -webkit-backdrop-filter: blur(14px);
   border-top-color: var(--kk-border-soft);
   box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+aside.h-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ── Mobile Toast Positioning Above Bottom Nav ───────────── */
+.kk-toast {
+  bottom: var(--kk-toast-bottom, 24px);
+}
+
+@media (max-width: 639px) {
+  .kk-toast {
+    bottom: calc(var(--kk-toast-bottom-mobile, 84px) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ── Dark Sidebar Active Tab Contrast (Admin & Seller) ───── */
@@ -183,13 +241,23 @@ header .tab-btn.active {
   animation: kkShimmer 1.45s ease-in-out infinite;
 }
 
-/* ── Refined Form Focus & Button Feel ────────────────────── */
+/* ── Refined Form Focus & Keyboard Accessibility ─────────── */
+:where(a[href], button, input, select, textarea, [tabindex], [role='button'], [role='switch']):focus-visible {
+  outline: 2px solid var(--kk-primary) !important;
+  outline-offset: 2px !important;
+}
+
 input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
 select:focus,
 textarea:focus {
-  outline: none;
   border-color: var(--kk-primary) !important;
   box-shadow: 0 0 0 3px var(--kk-primary-ring) !important;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='file']):focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+  outline: none;
 }
 
 button:not(:disabled):active,
