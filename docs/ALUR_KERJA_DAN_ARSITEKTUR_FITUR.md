@@ -253,7 +253,7 @@ sequenceDiagram
 ```
 
 ### B. Aturan Bisnis Utama
-1. **Aset QRIS Resmi GoPay Merchant:** Modal pembayaran pada [`orders.html`](../src/frontend/orders.html) menampilkan kartu **QRIS Admin KantinKu — GoPay Merchant** (**PEONIEZ TREATS, PONDOK ME**, NMID `ID1025421776978`) menggunakan aset lossless [`src/frontend/assets/qris-admin-kantinku.png`](../src/frontend/assets/qris-admin-kantinku.png) beserta panduan 3 langkah.
+1. **Aset QRIS Resmi GoPay Merchant:** Modal pembayaran pada [`orders.html`](../src/frontend/orders.html) menampilkan kartu **QRIS Admin KantinKu (GoPay Merchant)** (**PEONIEZ TREATS, PONDOK ME**, NMID `ID1025421776978`) menggunakan aset lossless [`src/frontend/assets/qris-admin-kantinku.png`](../src/frontend/assets/qris-admin-kantinku.png) beserta panduan 3 langkah.
 2. **Syarat Wajib Bukti Bayar:** Endpoint `PATCH /api/admin/payments/:id/verify` dengan `status: 'paid'` menolak (`400`) jika `proof_url` masih kosong, dan tombol **Konfirmasi Lunas** di Dashboard Admin dinonaktifkan hingga pembeli mengunggah bukti.
 3. **Isolasi Dapur & Laporan Penjual:** Seluruh query antrean aktif, riwayat antrean, pembaruan status, dan laporan omzet penjual (`sellerQueueController.js`, `sellerReportController.js`) mewajibkan `PAYMENTS.status = 'paid'`.
 4. **Sweeper Auto-Expire 30 Menit ([`expireReadyOrders.js`](../src/backend/utils/expireReadyOrders.js)):** Dijalankan periodik setiap 60 detik dan saat query pesanan:

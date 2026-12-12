@@ -54,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (input) {
         const isPassword = input.type === 'password';
         input.type = isPassword ? 'text' : 'password';
+        btn.setAttribute('aria-label', isPassword ? 'Sembunyikan password' : 'Tampilkan password');
+        btn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
         const icon = btn.querySelector('.material-symbols-outlined');
         if (icon) icon.textContent = isPassword ? 'visibility_off' : 'visibility';
       }

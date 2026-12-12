@@ -345,9 +345,21 @@ function showToast(message, type = 'info', duration = 3500) {
   };
 
   const c = colors[type] || colors.info;
+  const isError = type === 'error';
+
+  toast.className = 'kk-toast';
+  toast.setAttribute('role', isError ? 'alert' : 'status');
+  toast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+  toast.setAttribute('aria-atomic', 'true');
+
+  const cartBar = document.getElementById('cart-bar');
+  const hasVisibleCartBar = !!(cartBar && !cartBar.classList.contains('hidden'));
+  const hasBottomNav = !!document.querySelector('nav.fixed.bottom-0');
+  const mobileBottom = hasVisibleCartBar ? '144px' : (hasBottomNav ? '84px' : '24px');
 
   toast.style.cssText = `
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(100px);
+    --kk-toast-bottom: 24px; --kk-toast-bottom-mobile: ${mobileBottom};
     background: ${c.bg}; color: #fff; padding: 13px 20px; border-radius: 14px;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13.5px; font-weight: 600;
     display: flex; align-items: center; gap: 10px; z-index: 99999;
@@ -357,7 +369,7 @@ function showToast(message, type = 'info', duration = 3500) {
   `;
 
   toast.innerHTML = `
-    <span class="material-symbols-outlined" style="font-size: 20px;">${c.icon}</span>
+    <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">${c.icon}</span>
     <span>${message}</span>
   `;
 
@@ -429,10 +441,26 @@ function renderEmptyState(icon, title, subtitle = '') {
   return `
     <div class="col-span-full bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm text-center py-12 px-6">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-surface-container flex items-center justify-center mb-3">
-        <span class="material-symbols-outlined text-2xl text-outline">${icon}</span>
+        <span class="material-symbols-outlined text-2xl text-on-surface-variant" aria-hidden="true">${icon}</span>
       </div>
       <p class="text-sm font-bold text-on-surface">${title}</p>
       ${subtitle ? `<p class="text-xs text-on-surface-variant mt-1">${subtitle}</p>` : ''}
+    </div>
+  `;
+}
+
+// ── Clean Error State Helper with Recovery CTA ─────────────
+function renderErrorState(message, retryCall = '') {
+  return `
+    <div class="col-span-full bg-surface-container-lowest rounded-2xl border border-error/25 shadow-sm text-center py-10 px-6" role="alert">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-error/10 flex items-center justify-center mb-3">
+        <span class="material-symbols-outlined text-2xl text-error" aria-hidden="true">error</span>
+      </div>
+      <p class="text-sm font-bold text-on-surface">${message}</p>
+      <p class="text-xs text-on-surface-variant mt-1">Periksa koneksi Anda lalu coba muat ulang data.</p>
+      ${retryCall ? `<button type="button" onclick="${retryCall}" class="mt-4 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 bg-primary hover:bg-on-primary-container text-on-primary rounded-xl text-sm font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>Coba Lagi
+      </button>` : ''}
     </div>
   `;
 }
@@ -461,7 +489,20 @@ function timeAgo(dateStr) {
   return formatDate(dateStr);
 }
 
-// ── Status Badge Helper (Soft Pill Style) ──────────────────
+// ── Status Label & Badge Helper (Soft Pill Style) ──────────
+function getStatusLabel(status) {
+  const labels = {
+    'pending': 'Menunggu',
+    'preparing': 'Dimasak',
+    'ready': 'Siap Diambil',
+    'completed': 'Selesai',
+    'cancelled': 'Dibatalkan',
+    'approved': 'Disetujui',
+    'rejected': 'Ditolak'
+  };
+  return labels[status] || status;
+}
+
 function getStatusBadge(status) {
   const map = {
     'pending': { label: 'Menunggu', color: 'bg-amber-50 text-amber-800 ring-amber-600/20', icon: 'schedule' },
@@ -474,7 +515,7 @@ function getStatusBadge(status) {
   };
   const s = map[status] || { label: status, color: 'bg-slate-100 text-slate-700 ring-slate-500/20', icon: 'help' };
   return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset ${s.color}">
-    <span class="material-symbols-outlined text-[14px]">${s.icon}</span>${s.label}
+    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${s.icon}</span>${s.label}
   </span>`;
 }
 
@@ -558,7 +599,53 @@ async function initBuyerOrdersNav() {
   }
 }
 
+// ── Global Escape Key Handler for Modals & Dropdowns ───────
+function initGlobalEscapeHandler() {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+
+    const modalClosers = [
+      ['buyer-proof-viewer-modal', 'closeBuyerProofViewer'],
+      ['payment-proof-modal', 'closePaymentProofModal'],
+      ['payment-reject-modal', 'closeRejectPaymentModal'],
+      ['payment-modal', 'closePaymentModal'],
+      ['rating-modal', 'closeRatingModal'],
+      ['reviews-modal', 'closeReviewsModal'],
+      ['checkout-modal', 'closeCheckoutModal'],
+      ['menu-modal', 'closeMenuModal'],
+      ['review-modal', 'closeReviewModal'],
+      ['edit-umkm-modal', 'closeEditUmkmModal'],
+      ['create-umkm-modal', 'closeCreateUmkmModal'],
+      ['create-seller-modal', 'closeCreateSellerModal']
+    ];
+
+    for (const [id, fnName] of modalClosers) {
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains('hidden')) {
+        if (typeof window[fnName] === 'function') {
+          window[fnName]();
+        } else {
+          el.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+        return;
+      }
+    }
+
+    const dropdown = document.getElementById('user-dropdown');
+    if (dropdown && !dropdown.classList.contains('hidden')) {
+      dropdown.classList.add('hidden');
+      const btn = document.getElementById('user-menu-btn');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initSessionIdleMonitor();
   initBuyerOrdersNav();
+  initGlobalEscapeHandler();
 });

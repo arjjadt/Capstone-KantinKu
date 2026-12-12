@@ -44,10 +44,12 @@ async function loadDashboard() {
     const text = document.getElementById('store-status-text');
     if (stall.is_open) {
       toggle.classList.add('active');
+      toggle.setAttribute('aria-checked', 'true');
       text.textContent = 'Buka';
       text.className = 'text-sm font-semibold text-tertiary';
     } else {
       toggle.classList.remove('active');
+      toggle.setAttribute('aria-checked', 'false');
       text.textContent = 'Tutup';
       text.className = 'text-sm font-semibold text-error';
     }
@@ -56,7 +58,7 @@ async function loadDashboard() {
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center">
-            <span class="material-symbols-outlined text-tertiary">payments</span>
+            <span class="material-symbols-outlined text-tertiary" aria-hidden="true">payments</span>
           </div>
           <span class="text-xs font-medium text-on-surface-variant">Pendapatan Hari Ini</span>
         </div>
@@ -65,7 +67,7 @@ async function loadDashboard() {
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
-            <span class="material-symbols-outlined text-secondary">shopping_bag</span>
+            <span class="material-symbols-outlined text-secondary" aria-hidden="true">shopping_bag</span>
           </div>
           <span class="text-xs font-medium text-on-surface-variant">Item Terjual</span>
         </div>
@@ -74,9 +76,9 @@ async function loadDashboard() {
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <span class="material-symbols-outlined text-primary">pending_actions</span>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">pending_actions</span>
           </div>
-          <span class="text-xs font-medium text-on-surface-variant">Antrian Aktif</span>
+          <span class="text-xs font-medium text-on-surface-variant">Antrean Aktif</span>
         </div>
         <p class="text-2xl font-extrabold text-on-surface tabular-nums">${queue.length}</p>
       </div>
@@ -87,6 +89,8 @@ async function loadDashboard() {
       : queue.slice(0, 5).map(s => renderQueueCard(s)).join('');
   } catch (e) {
     console.error('Dashboard load error:', e);
+    document.getElementById('dashboard-stats').innerHTML = renderErrorState('Gagal memuat ringkasan dashboard.', 'loadDashboard()');
+    document.getElementById('dashboard-recent').innerHTML = '';
   }
 }
 
@@ -107,22 +111,22 @@ async function loadCatalog() {
       return `
         <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
           <div class="h-48 bg-surface-container overflow-hidden relative">
-            <img src="${imgUrl}" alt="${menu.name}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300'"/>
+            <img src="${imgUrl}" alt="${menu.name}" width="300" height="192" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300'"/>
           </div>
           <div class="p-4">
             <h4 class="font-bold text-on-surface text-sm mb-1">${menu.name}</h4>
             <p class="text-primary font-bold text-sm mb-3 tabular-nums">${formatRupiah(menu.price)}</p>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <div class="toggle-switch ${isAvailable ? 'active' : ''}" onclick="handleToggleAvailability('${menu.id}', '${menu.availability}')"></div>
+                <button type="button" role="switch" aria-checked="${isAvailable ? 'true' : 'false'}" aria-label="Ubah ketersediaan ${menu.name}" class="toggle-switch ${isAvailable ? 'active' : ''}" onclick="handleToggleAvailability('${menu.id}', '${menu.availability}')"></button>
                 <span class="text-xs font-medium ${isAvailable ? 'text-tertiary' : 'text-error'}">${isAvailable ? 'Tersedia' : 'Habis'}</span>
               </div>
               <div class="flex gap-1">
-                <button onclick="openEditMenuModal('${menu.id}', '${menu.name.replace(/'/g,"\\'")}', ${menu.price})" class="p-1.5 hover:bg-surface-container rounded-lg transition">
-                  <span class="material-symbols-outlined text-[18px] text-secondary">edit</span>
+                <button type="button" aria-label="Edit menu ${menu.name}" onclick="openEditMenuModal('${menu.id}', '${menu.name.replace(/'/g,"\\'")}', ${menu.price})" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center hover:bg-surface-container rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">edit</span>
                 </button>
-                <button onclick="handleDeleteMenu('${menu.id}', '${menu.name.replace(/'/g,"\\'")}')" class="p-1.5 hover:bg-error-container/30 rounded-lg transition">
-                  <span class="material-symbols-outlined text-[18px] text-error">delete</span>
+                <button type="button" aria-label="Hapus menu ${menu.name}" onclick="handleDeleteMenu('${menu.id}', '${menu.name.replace(/'/g,"\\'")}')" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center hover:bg-error-container/30 rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">delete</span>
                 </button>
               </div>
             </div>
@@ -131,7 +135,7 @@ async function loadCatalog() {
       `;
     }).join('');
   } catch (e) {
-    grid.innerHTML = '<p class="text-sm text-error text-center py-8">Gagal memuat menu</p>';
+    grid.innerHTML = renderErrorState('Gagal memuat katalog menu.', 'loadCatalog()');
   }
 }
 
@@ -219,7 +223,7 @@ async function handleToggleAvailability(id, current) {
     await fetchApi(`/seller/menu/${id}/availability`, {
       method: 'PATCH', body: JSON.stringify({ availability: newStatus })
     });
-    showToast(`Status menu: ${newStatus}`, 'success');
+    showToast(`Status menu diperbarui: ${newStatus === 'available' ? 'Tersedia' : 'Habis'}`, 'success');
     loadCatalog();
   } catch (e) {
     showToast('Gagal mengubah status', 'error');
@@ -229,8 +233,8 @@ async function handleToggleAvailability(id, current) {
 // ── Queue ──────────────────────────────────────
 function switchQueueTab(tab) {
   currentQueueTab = tab;
-  document.getElementById('queue-tab-active').className = `px-4 py-1.5 rounded-full text-sm font-semibold transition ${tab === 'active' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
-  document.getElementById('queue-tab-history').className = `px-4 py-1.5 rounded-full text-sm font-semibold transition ${tab === 'history' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
+  document.getElementById('queue-tab-active').className = `min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition-colors ${tab === 'active' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
+  document.getElementById('queue-tab-history').className = `min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition-colors ${tab === 'history' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
   loadQueue();
 }
 
@@ -265,7 +269,7 @@ async function loadQueue() {
     }
     container.innerHTML = splits.map(s => renderQueueCard(s)).join('');
   } catch (e) {
-    container.innerHTML = '<p class="text-sm text-error text-center py-8">Gagal memuat antrian</p>';
+    container.innerHTML = renderErrorState('Gagal memuat antrean pesanan.', 'loadQueue()');
   }
 }
 
@@ -294,10 +298,10 @@ function renderQueueCard(split) {
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="kk-pill px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
-            <span class="material-symbols-outlined text-[12px]">verified</span>Lunas QRIS
+            <span class="material-symbols-outlined text-[12px]" aria-hidden="true">verified</span>Lunas QRIS
           </span>
           <span class="kk-pill px-2.5 py-1 text-[11px] ${dining.badgeClass}">
-            <span class="material-symbols-outlined text-[12px]">${dining.icon}</span>
+            <span class="material-symbols-outlined text-[12px]" aria-hidden="true">${dining.icon}</span>
             ${dining.label}
           </span>
           ${getStatusBadge(split.status)}
@@ -309,13 +313,13 @@ function renderQueueCard(split) {
             <span class="text-on-surface">${item.menu_name_snapshot} <span class="tabular-nums">×${item.quantity}</span></span>
             <span class="font-medium whitespace-nowrap tabular-nums">${formatRupiah(item.price_snapshot * item.quantity)}</span>
           </div>
-          ${item.notes ? `<div class="flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800"><span class="material-symbols-outlined text-[14px] mt-0.5">sticky_note_2</span><span class="font-medium">${item.notes}</span></div>` : ''}
+          ${item.notes ? `<div class="flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800"><span class="material-symbols-outlined text-[14px] mt-0.5" aria-hidden="true">sticky_note_2</span><span class="font-medium">${item.notes}</span></div>` : ''}
         `).join('')}
       </div>
       <div class="px-4 sm:px-5 py-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
         <span class="font-bold text-primary text-sm tabular-nums">${formatRupiah(split.subtotal)}</span>
         ${isActive ? renderQueueActions(split) : ''}
-        ${!isActive && split.status === 'completed' ? `<button onclick="printInvoice('${split.id}')" class="px-3 py-1.5 border border-slate-200 text-on-surface-variant text-xs font-semibold rounded-xl hover:bg-surface-container transition flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">receipt_long</span> Cetak Struk</button>` : ''}
+        ${!isActive && split.status === 'completed' ? `<button type="button" onclick="printInvoice('${split.id}')" class="min-h-[44px] px-3.5 py-2 border border-slate-200 text-on-surface-variant text-xs font-semibold rounded-xl hover:bg-surface-container transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">receipt_long</span> Cetak Struk</button>` : ''}
       </div>
     </div>
   `;
@@ -323,22 +327,22 @@ function renderQueueCard(split) {
 
 function renderQueueActions(split) {
   if (split.status === 'pending') {
-    return `<div class="flex gap-2">
-      <button onclick="handleUpdateStatus('${split.id}','preparing')" class="px-3 py-1.5 bg-secondary text-on-secondary text-xs font-semibold rounded-lg hover:bg-on-secondary-container transition">Proses</button>
-      <button onclick="handleUpdateStatus('${split.id}','cancelled')" class="px-3 py-1.5 bg-error/10 text-error text-xs font-semibold rounded-lg hover:bg-error/20 transition">Batal</button>
+    return `<div class="flex flex-wrap gap-2">
+      <button type="button" onclick="handleUpdateStatus('${split.id}','preparing')" class="min-h-[44px] px-4 py-2 bg-secondary text-on-secondary text-xs font-semibold rounded-lg hover:bg-on-secondary-container transition-colors">Proses</button>
+      <button type="button" onclick="handleUpdateStatus('${split.id}','cancelled')" class="min-h-[44px] px-4 py-2 bg-error/10 text-error text-xs font-semibold rounded-lg hover:bg-error/20 transition-colors">Batal</button>
     </div>`;
   }
   if (split.status === 'preparing') {
-    return `<div class="flex gap-2">
-      <button onclick="handleUpdateStatus('${split.id}','ready')" class="px-3 py-1.5 bg-tertiary text-on-tertiary text-xs font-semibold rounded-lg hover:bg-on-tertiary-container transition">Siap</button>
-      <button onclick="handleUpdateStatus('${split.id}','cancelled')" class="px-3 py-1.5 bg-error/10 text-error text-xs font-semibold rounded-lg hover:bg-error/20 transition">Batal</button>
+    return `<div class="flex flex-wrap gap-2">
+      <button type="button" onclick="handleUpdateStatus('${split.id}','ready')" class="min-h-[44px] px-4 py-2 bg-tertiary text-on-tertiary text-xs font-semibold rounded-lg hover:bg-on-tertiary-container transition-colors">Siap</button>
+      <button type="button" onclick="handleUpdateStatus('${split.id}','cancelled')" class="min-h-[44px] px-4 py-2 bg-error/10 text-error text-xs font-semibold rounded-lg hover:bg-error/20 transition-colors">Batal</button>
     </div>`;
   }
   if (split.status === 'ready') {
-    return `<div class="flex gap-2 items-center">
-      <input type="text" maxlength="6" placeholder="Kode 6 digit" id="verify-${split.id}"
-        class="w-24 px-2 py-1.5 border border-surface-container-highest rounded-lg text-xs text-center font-mono tracking-widest bg-surface focus:ring-2 focus:ring-tertiary"/>
-      <button onclick="handleVerifyCode('${split.id}')" class="px-3 py-1.5 bg-tertiary text-on-tertiary text-xs font-semibold rounded-lg hover:bg-on-tertiary-container transition">Verifikasi</button>
+    return `<div class="flex flex-wrap gap-2 items-center">
+      <input type="text" inputmode="numeric" maxlength="6" placeholder="Kode 6 digit" aria-label="Kode verifikasi 6 digit untuk antrean ${split.queue_number}" id="verify-${split.id}"
+        class="w-32 min-h-[44px] px-2.5 py-2 border border-surface-container-highest rounded-lg text-xs text-center font-mono tracking-widest bg-surface focus:ring-2 focus:ring-tertiary"/>
+      <button type="button" onclick="handleVerifyCode('${split.id}')" class="min-h-[44px] px-4 py-2 bg-tertiary text-on-tertiary text-xs font-semibold rounded-lg hover:bg-on-tertiary-container transition-colors">Verifikasi</button>
     </div>`;
   }
   return '';
@@ -349,7 +353,7 @@ async function handleUpdateStatus(splitId, status) {
     await fetchApi(`/seller/queue/${splitId}/status`, {
       method: 'PATCH', body: JSON.stringify({ status })
     });
-    showToast(`Status diperbarui: ${status}`, 'success');
+    showToast(`Status diperbarui: ${getStatusLabel(status)}`, 'success');
     loadQueue();
     if (currentSellerTab === 'dashboard') loadDashboard();
   } catch (e) {
@@ -435,7 +439,7 @@ async function printInvoice(splitId) {
 // ── Reports ────────────────────────────────────
 async function loadReport(period) {
   ['daily','weekly','monthly'].forEach(p => {
-    document.getElementById(`report-${p}`).className = `px-4 py-1.5 rounded-full text-sm font-semibold transition ${p === period ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
+    document.getElementById(`report-${p}`).className = `min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition-colors ${p === period ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
   });
   const container = document.getElementById('report-stats');
   try {
@@ -457,7 +461,7 @@ async function loadReport(period) {
       </div>
     `;
   } catch (e) {
-    container.innerHTML = '<p class="text-sm text-error">Gagal memuat laporan</p>';
+    container.innerHTML = renderErrorState('Gagal memuat laporan pendapatan.', `loadReport('${period}')`);
   }
 }
 
@@ -474,10 +478,12 @@ async function toggleStoreStatus() {
     
     if (isOpen) {
       toggle.classList.add('active');
+      toggle.setAttribute('aria-checked', 'true');
       text.textContent = 'Buka';
       text.className = 'text-sm font-semibold text-tertiary';
     } else {
       toggle.classList.remove('active');
+      toggle.setAttribute('aria-checked', 'false');
       text.textContent = 'Tutup';
       text.className = 'text-sm font-semibold text-error';
     }
@@ -496,26 +502,26 @@ async function loadSettings() {
     container.innerHTML = `
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-on-surface mb-1">Nama Warung</label>
-          <input id="s-name" type="text" value="${stall.name || ''}" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition"/>
+          <label for="s-name" class="block text-xs font-medium text-on-surface mb-1">Nama Warung</label>
+          <input id="s-name" type="text" value="${stall.name || ''}" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors"/>
         </div>
         <div>
-          <label class="block text-xs font-medium text-on-surface mb-1">Deskripsi</label>
-          <textarea id="s-desc" rows="3" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition resize-none">${stall.description || ''}</textarea>
+          <label for="s-desc" class="block text-xs font-medium text-on-surface mb-1">Deskripsi</label>
+          <textarea id="s-desc" rows="3" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors resize-none">${stall.description || ''}</textarea>
         </div>
         <div>
-          <label class="block text-xs font-medium text-on-surface mb-1">Nomor WhatsApp</label>
-          <input id="s-wa" type="tel" value="${stall.whatsapp_number || ''}" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition"/>
+          <label for="s-wa" class="block text-xs font-medium text-on-surface mb-1">Nomor WhatsApp</label>
+          <input id="s-wa" type="tel" value="${stall.whatsapp_number || ''}" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors"/>
         </div>
         <div>
-          <label class="block text-xs font-medium text-on-surface mb-1">Foto Warung</label>
+          <label for="s-photo" class="block text-xs font-medium text-on-surface mb-1">Foto Warung</label>
           <input id="s-photo" type="file" accept="image/*" class="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium file:cursor-pointer"/>
         </div>
-        <button onclick="handleSaveSettings()" id="save-settings-btn" class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">Simpan Pengaturan</button>
+        <button type="button" onclick="handleSaveSettings()" id="save-settings-btn" class="w-full min-h-[44px] bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition-colors">Simpan Pengaturan</button>
       </div>
     `;
   } catch (e) {
-    container.innerHTML = '<p class="text-sm text-error">Gagal memuat pengaturan</p>';
+    container.innerHTML = renderErrorState('Gagal memuat pengaturan warung.', 'loadSettings()');
   }
 }
 

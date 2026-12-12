@@ -17,9 +17,11 @@
           colors: {
             "primary": "#ab3500", "on-primary": "#ffffff", "primary-container": "#ff6b35",
             "on-primary-container": "#5f1900", "secondary": "#24619d", "on-secondary": "#ffffff",
-            "secondary-container": "#87bcfe", "tertiary": "#006d3e", "on-tertiary": "#ffffff",
-            "tertiary-container": "#00b067", "error": "#ba1a1a", "on-error": "#ffffff",
-            "error-container": "#ffdad6", "background": "#f7f9fc", "on-background": "#191c1e",
+            "secondary-container": "#87bcfe", "on-secondary-container": "#1a4773",
+            "tertiary": "#006d3e", "on-tertiary": "#ffffff",
+            "tertiary-container": "#00b067", "on-tertiary-container": "#00512c",
+            "error": "#ba1a1a", "on-error": "#ffffff",
+            "error-container": "#ffdad6", "on-error-container": "#8c1212", "background": "#f7f9fc", "on-background": "#191c1e",
             "surface": "#f7f9fc", "on-surface": "#191c1e", "surface-variant": "#e0e3e6",
             "on-surface-variant": "#594139", "outline": "#8d7168", "outline-variant": "#e1bfb5",
             "surface-dim": "#d8dadd", "surface-container-lowest": "#ffffff",
@@ -35,28 +37,29 @@
   <link rel="stylesheet" href="css/polish.css"/>
 </head>
 <body class="bg-surface-container-low min-h-screen font-sans antialiased">
+  <a href="#main-content" class="kk-skip-link">Lewati ke konten utama</a>
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
     <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <a href="profile.html" class="p-2 -ml-2 hover:bg-surface-container rounded-full transition flex-shrink-0">
-          <span class="material-symbols-outlined text-on-surface">arrow_back</span>
+        <a href="profile.html" aria-label="Kembali ke profil" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 -ml-2 hover:bg-surface-container rounded-full transition-colors flex-shrink-0">
+          <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
         </a>
         <h1 class="text-base sm:text-lg font-semibold text-on-surface truncate">Daftar UMKM Baru</h1>
       </div>
-      <a href="orders.html" data-nav-orders title="Pesanan Saya"
-        class="hidden items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-on-surface bg-surface-container-lowest border border-slate-200/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 shadow-sm transition whitespace-nowrap flex-shrink-0">
-        <span class="material-symbols-outlined text-[18px] text-primary">receipt_long</span>
+      <a href="orders.html" data-nav-orders title="Pesanan Saya" aria-label="Pesanan Saya"
+        class="hidden items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-on-surface bg-surface-container-lowest border border-slate-200/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 shadow-sm transition-colors whitespace-nowrap flex-shrink-0">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">receipt_long</span>
         <span class="hidden sm:inline">Pesanan Saya</span>
         <span data-orders-badge class="hidden min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-[10px] font-bold rounded-full items-center justify-center tabular-nums">0</span>
       </a>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 py-6">
+  <main id="main-content" class="max-w-2xl mx-auto px-4 py-6">
     <!-- Info Banner -->
     <div class="bg-secondary/5 border border-secondary/20 rounded-xl p-4 mb-6 flex gap-3">
-      <span class="material-symbols-outlined text-secondary mt-0.5">info</span>
+      <span class="material-symbols-outlined text-secondary mt-0.5" aria-hidden="true">info</span>
       <div class="text-sm text-on-surface">
         <p class="font-semibold mb-1">Persyaratan Pendaftaran UMKM</p>
         <p class="text-on-surface-variant">Untuk mendaftarkan lokasi UMKM/kantin baru, diperlukan minimal <strong>5 calon penjual</strong> yang akan berjualan di lokasi tersebut. Isi data penjual pada form di bawah.</p>
@@ -67,46 +70,46 @@
       <!-- UMKM Info -->
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
         <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">store</span>
+          <span class="material-symbols-outlined text-primary" aria-hidden="true">store</span>
           Informasi UMKM
         </h2>
         
         <div>
           <label class="block text-sm font-medium text-on-surface mb-1.5" for="proposed_name">Nama Kantin/UMKM *</label>
           <input type="text" id="proposed_name" required placeholder="Contoh: Kantin Gedung C"
-            class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition"/>
+            class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-colors"/>
         </div>
 
         <div>
           <label class="block text-sm font-medium text-on-surface mb-1.5" for="description">Deskripsi</label>
           <textarea id="description" rows="3" placeholder="Deskripsikan lokasi UMKM ini..."
-            class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition resize-none"></textarea>
+            class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-on-surface mb-1.5" for="city_region">Kota/Wilayah *</label>
             <input type="text" id="city_region" required placeholder="Contoh: Jakarta Selatan"
-              class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition"/>
+              class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-colors"/>
           </div>
           <div>
             <label class="block text-sm font-medium text-on-surface mb-1.5" for="full_address">Alamat Lengkap *</label>
             <input type="text" id="full_address" required placeholder="Jl. Perjuangan No. 4"
-              class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition"/>
+              class="block w-full px-4 py-2.5 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-colors"/>
           </div>
         </div>
       </div>
 
       <!-- Calon Penjual (5 minimum) -->
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-semibold text-on-surface flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary">group</span>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">group</span>
             Calon Penjual (Min. 5)
           </h2>
           <button type="button" id="add-seller-btn" onclick="addSellerField()"
-            class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-lg hover:bg-primary/20 transition">
-            <span class="material-symbols-outlined text-[18px]">add</span>
+            class="inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 bg-primary/10 text-primary text-sm font-medium rounded-lg hover:bg-primary/20 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
             Tambah
           </button>
         </div>
@@ -120,8 +123,8 @@
 
       <!-- Submit -->
       <button type="submit" id="submit-btn"
-        class="w-full bg-primary hover:bg-on-primary-container text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
-        <span class="material-symbols-outlined text-[20px]">send</span>
+        class="w-full min-h-[44px] bg-primary hover:bg-on-primary-container text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-colors transition-shadow flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
         Ajukan Pendaftaran UMKM
       </button>
     </form>

@@ -46,9 +46,14 @@ function setupUserMenu(user) {
   if (btn && dropdown) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      const willOpen = dropdown.classList.contains('hidden');
       dropdown.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     });
-    document.addEventListener('click', () => dropdown.classList.add('hidden'));
+    document.addEventListener('click', () => {
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    });
   }
 }
 
@@ -116,13 +121,7 @@ async function loadUmkms(search = '', city = '') {
     renderUmkmCards(umkms);
   } catch (error) {
     console.error('Failed to load UMKM:', error);
-    grid.innerHTML = `
-      <div class="col-span-full text-center py-16">
-        <span class="material-symbols-outlined text-5xl text-error mb-3">error</span>
-        <p class="text-sm text-on-surface-variant">Gagal memuat data. Pastikan server berjalan.</p>
-        <button onclick="loadUmkms()" class="mt-4 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-on-primary-container transition">Coba Lagi</button>
-      </div>
-    `;
+    grid.innerHTML = renderErrorState('Gagal memuat data kantin dan UMKM.', 'loadUmkms()');
   }
 }
 
@@ -130,15 +129,15 @@ async function loadUmkms(search = '', city = '') {
 function renderUmkmCards(umkms) {
   const grid = document.getElementById('umkm-grid');
   grid.innerHTML = umkms.map((umkm, i) => `
-    <a href="menu.html?umkmId=${umkm.id}" onclick="localStorage.setItem('selectedUmkmId', '${umkm.id}')" class="card-hover bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden cursor-pointer transition-all duration-300 group flex flex-col animate-fadeUp block"
+    <a href="menu.html?umkmId=${umkm.id}" onclick="localStorage.setItem('selectedUmkmId', '${umkm.id}')" class="card-hover bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden cursor-pointer transition-shadow duration-200 group flex flex-col animate-fadeUp block"
          style="animation-delay:${i * 80}ms">
       <div class="relative h-44 bg-surface-container overflow-hidden">
         <img src="${umkm.photo_url ? (umkm.photo_url.startsWith('http') ? umkm.photo_url : API_BASE_URL.replace('/api','') + umkm.photo_url) : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=600'}"
-             alt="${umkm.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+             alt="${umkm.name}" width="600" height="352" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
              onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=600'"/>
         <div class="absolute top-3 left-3">
-          <span class="px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-lg text-[11px] font-semibold text-tertiary shadow-sm flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Aktif
+          <span class="px-2.5 py-1 bg-white/95 rounded-lg text-[11px] font-semibold text-tertiary shadow-sm inline-flex items-center">
+            Aktif
           </span>
         </div>
         <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 to-transparent"></div>
@@ -148,11 +147,11 @@ function renderUmkmCards(umkms) {
         <p class="text-xs text-on-surface-variant mb-3 line-clamp-2">${umkm.description || 'Pusat kuliner terlengkap'}</p>
         <div class="mt-auto space-y-1.5">
           <div class="flex items-center gap-1.5 text-xs text-on-surface-variant">
-            <span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">location_on</span>
             <span class="truncate">${umkm.city_region || ''}</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-on-surface-variant">
-            <span class="material-symbols-outlined text-[16px] text-outline">pin_drop</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">pin_drop</span>
             <span class="truncate">${umkm.full_address || ''}</span>
           </div>
         </div>
@@ -167,11 +166,11 @@ function buildCityFilters(umkms) {
   const cities = [...new Set(umkms.map(u => u.city_region).filter(Boolean))];
 
   container.innerHTML = `
-    <button onclick="filterByCity('')" class="${!currentCity ? 'chip-active' : ''} whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition" data-city="">
+    <button type="button" onclick="filterByCity('')" class="${!currentCity ? 'chip-active' : ''} whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition-colors" data-city="">
       Semua
     </button>
     ${cities.map(city => `
-      <button onclick="filterByCity('${city}')" class="${currentCity === city ? 'chip-active' : ''} whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition" data-city="${city}">
+      <button type="button" onclick="filterByCity('${city}')" class="${currentCity === city ? 'chip-active' : ''} whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-sm font-medium bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary transition-colors" data-city="${city}">
         ${city}
       </button>
     `).join('')}

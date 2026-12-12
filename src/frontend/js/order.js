@@ -55,13 +55,7 @@ async function loadOrders() {
     renderOrders();
     joinActiveOrderRooms();
   } catch (error) {
-    container.innerHTML = `
-      <div class="text-center py-16">
-        <span class="material-symbols-outlined text-5xl text-error mb-3">error</span>
-        <p class="text-sm text-on-surface-variant">Gagal memuat pesanan</p>
-        <button onclick="loadOrders()" class="mt-3 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm">Coba Lagi</button>
-      </div>
-    `;
+    container.innerHTML = renderErrorState('Gagal memuat daftar pesanan.', 'loadOrders()');
   }
 }
 
@@ -138,7 +132,7 @@ function renderPendingPaymentBanner(order) {
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1">
             <span class="kk-pill px-2.5 py-0.5 text-xs ring-1 ring-inset ${hasProof ? 'bg-blue-50 text-blue-800 ring-blue-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'}">
-              <span class="material-symbols-outlined text-[14px]">${hasProof ? 'hourglass_top' : 'qr_code_2'}</span>
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${hasProof ? 'hourglass_top' : 'qr_code_2'}</span>
               ${hasProof ? 'Menunggu Konfirmasi Admin' : 'Menunggu Pembayaran'}
             </span>
             <span class="text-[11px] font-mono text-on-surface-variant">#${order.id.slice(0, 8).toUpperCase()}</span>
@@ -157,19 +151,19 @@ function renderPendingPaymentBanner(order) {
       <p class="text-xs ${hasProof ? 'text-blue-900' : 'text-amber-900'}">
         ${hasProof
           ? 'Bukti pembayaran QRIS Anda telah diterima. Pesanan akan otomatis diteruskan ke warung segera setelah Admin mengonfirmasi.'
-          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu — GoPay Merchant</strong> (PEONIEZ TREATS, PONDOK ME) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
+          : 'Lakukan pembayaran via <strong>QRIS Admin KantinKu (GoPay Merchant)</strong> (PEONIEZ TREATS, PONDOK ME) dan unggah bukti transfer dalam 30 menit agar pesanan diteruskan ke dapur penjual.'}
       </p>
 
       <div class="flex flex-wrap gap-2">
-        <button onclick="openPaymentModal('${order.id}')"
-          class="flex-1 min-w-[160px] bg-primary hover:bg-on-primary-container text-on-primary text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-[18px]">${hasProof ? 'upload' : 'qr_code_scanner'}</span>
+        <button type="button" onclick="openPaymentModal('${order.id}')"
+          class="flex-1 min-w-[160px] min-h-[44px] bg-primary hover:bg-on-primary-container text-on-primary text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${hasProof ? 'upload' : 'qr_code_scanner'}</span>
           ${hasProof ? 'Ganti Bukti Pembayaran' : 'Bayar QRIS & Upload Bukti'}
         </button>
         ${hasProof ? `
-          <button onclick="openBuyerProofViewer('${proofFullUrl}')"
-            class="flex-1 min-w-[120px] bg-surface border border-blue-200 text-blue-800 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl hover:bg-blue-100/50 transition flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">image</span>
+          <button type="button" onclick="openBuyerProofViewer('${proofFullUrl}')"
+            class="flex-1 min-w-[120px] min-h-[44px] bg-surface border border-blue-200 text-blue-800 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl hover:bg-blue-100/50 transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
             Lihat Bukti
           </button>
         ` : ''}
@@ -194,16 +188,16 @@ function getHeaderStatusBadge(split) {
   if (payment && payment.status === 'pending' && split.status !== 'cancelled') {
     if (payment.proof_url) {
       return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-blue-50 text-blue-800 ring-blue-600/20">
-        <span class="material-symbols-outlined text-[14px]">hourglass_top</span>Menunggu Konfirmasi Admin
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">hourglass_top</span>Menunggu Konfirmasi Admin
       </span>`;
     }
     return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20">
-      <span class="material-symbols-outlined text-[14px]">qr_code_2</span>Menunggu Pembayaran
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code_2</span>Menunggu Pembayaran
     </span>`;
   }
   if (payment && payment.status === 'failed') {
     return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20">
-      <span class="material-symbols-outlined text-[14px]">cancel</span>Pembayaran Ditolak
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>Pembayaran Ditolak
     </span>`;
   }
   return getStatusBadge(split.status);
@@ -231,8 +225,8 @@ function renderSplitCard(split) {
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center flex-shrink-0">
             ${split.stall_photo
-              ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" class="w-full h-full rounded-xl object-cover"/>`
-              : '<span class="material-symbols-outlined text-primary">storefront</span>'}
+              ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" alt="Foto ${split.stall_name || 'Warung'}" width="40" height="40" loading="lazy" class="w-full h-full rounded-xl object-cover"/>`
+              : '<span class="material-symbols-outlined text-primary" aria-hidden="true">storefront</span>'}
           </div>
           <div class="min-w-0">
             <p class="text-sm font-bold text-on-surface truncate">${split.stall_name || 'Warung'}</p>
@@ -261,16 +255,16 @@ function renderSplitCard(split) {
             ${i > 0 ? `<div class="progress-line ${progress >= i ? 'active' : 'inactive'}"></div>` : ''}
             <div class="flex flex-col items-center gap-1">
               <div class="progress-dot ${progress >= i ? 'active' : 'inactive'}">
-                <span class="material-symbols-outlined text-[14px]">${progress >= i ? 'check' : (i + 1)}</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${progress >= i ? 'check' : (i + 1)}</span>
               </div>
-              <span class="text-[10px] font-medium ${progress >= i ? 'text-tertiary' : 'text-on-surface-variant'}">${stepLabels[i]}</span>
+              <span class="text-[11px] font-medium ${progress >= i ? 'text-tertiary' : 'text-on-surface-variant'}">${stepLabels[i]}</span>
             </div>
           `).join('')}
         </div>
         ` : `
         <div class="text-center mb-4 space-y-1.5">
           <span class="inline-flex items-center gap-1 text-error text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px]">cancel</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
             ${isPaymentFailed ? 'Pesanan Dibatalkan (Pembayaran Ditolak / Kedaluwarsa)' : 'Pesanan Dibatalkan'}
           </span>
           ${isPaymentFailed && payment.rejection_reason ? `
@@ -286,8 +280,8 @@ function renderSplitCard(split) {
           <div class="flex justify-center gap-1.5 mb-2" id="code-display-${split.id}">
             ${split.verification_code.split('').map(d => `<div class="code-digit">${d}</div>`).join('')}
           </div>
-          <button onclick="copyCode('${split.verification_code}')" class="text-xs text-tertiary font-medium hover:underline flex items-center gap-1 mx-auto">
-            <span class="material-symbols-outlined text-[14px]">content_copy</span> Salin kode
+          <button type="button" onclick="copyCode('${split.verification_code}')" class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs text-tertiary font-medium hover:underline inline-flex items-center gap-1 mx-auto">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span> Salin kode
           </button>
           ${split.ready_at ? `<p class="text-xs font-medium text-on-surface-variant mt-2" data-expires="${new Date(split.ready_at).getTime() + VERIFICATION_TTL_MS}">--:--</p>` : ''}
         </div>
@@ -296,12 +290,12 @@ function renderSplitCard(split) {
         <!-- Dining Option & Payment Status Pill -->
         <div class="flex flex-wrap items-center gap-2 mb-3">
           <span class="kk-pill px-2.5 py-1 text-[11px] ${dining.badgeClass}">
-            <span class="material-symbols-outlined text-[12px]">${dining.icon}</span>
+            <span class="material-symbols-outlined text-[12px]" aria-hidden="true">${dining.icon}</span>
             ${dining.label}
           </span>
           ${payment && payment.status === 'paid' ? `
             <span class="kk-pill px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
-              <span class="material-symbols-outlined text-[12px]">verified</span>Lunas QRIS
+              <span class="material-symbols-outlined text-[12px]" aria-hidden="true">verified</span>Lunas QRIS
             </span>
           ` : ''}
         </div>
@@ -312,7 +306,7 @@ function renderSplitCard(split) {
             <div class="flex items-start justify-between gap-2 text-sm">
               <div class="flex-1 min-w-0">
                 <span class="text-on-surface">${item.menu_name_snapshot} <span class="text-on-surface-variant tabular-nums">×${item.quantity}</span></span>
-                ${item.notes ? `<p class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-0.5 inline-block">📝 ${item.notes}</p>` : ''}
+                ${item.notes ? `<p class="text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded mt-0.5 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">sticky_note_2</span>${item.notes}</p>` : ''}
               </div>
               <span class="text-on-surface font-medium whitespace-nowrap tabular-nums">${formatRupiah(item.price_snapshot * item.quantity)}</span>
             </div>
@@ -329,27 +323,27 @@ function renderSplitCard(split) {
       <!-- Actions (Responsive Flex-Wrap) -->
       <div class="px-4 sm:px-5 py-3 bg-surface-container-low border-t border-surface-container flex flex-wrap gap-2">
         ${isPendingPayment ? `
-        <button onclick="openPaymentModal('${split.orderId}')"
-          class="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-primary text-on-primary hover:bg-on-primary-container transition">
-          <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span> ${payment.proof_url ? 'Detail Pembayaran' : 'Bayar QRIS'}
+        <button type="button" onclick="openPaymentModal('${split.orderId}')"
+          class="flex-1 min-w-[140px] min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-primary text-on-primary hover:bg-on-primary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span> ${payment.proof_url ? 'Detail Pembayaran' : 'Bayar QRIS'}
         </button>
         ` : ''}
         ${waPhone ? `
-        <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank"
-          class="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-medium text-tertiary bg-tertiary/10 hover:bg-tertiary/20 transition">
-          <span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp
+        <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
+          class="flex-1 min-w-[120px] min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium text-tertiary bg-tertiary/10 hover:bg-tertiary/20 transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span> WhatsApp
         </a>
         ` : ''}
         ${split.status === 'completed' && !hasRated ? `
-        <button onclick="openRatingModal('${split.stall_id}', '${split.id}')"
-          class="flex-1 min-w-[120px] bg-tertiary text-on-tertiary text-xs sm:text-sm font-semibold py-2 px-3 rounded-xl hover:bg-on-tertiary-container transition flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-[18px]">star</span> Beri Rating
+        <button type="button" onclick="openRatingModal('${split.stall_id}', '${split.id}')"
+          class="flex-1 min-w-[120px] min-h-[44px] bg-tertiary text-on-tertiary text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl hover:bg-on-tertiary-container transition-colors flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">star</span> Beri Rating
         </button>
         ` : ''}
         ${isPaid && ['completed', 'ready'].includes(split.status) ? `
-        <button onclick="printInvoice('${split.id}')"
-          class="flex-1 min-w-[120px] border border-surface-variant text-on-surface-variant text-xs sm:text-sm font-semibold py-2 px-3 rounded-xl hover:bg-surface-container transition flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-[18px]">receipt_long</span> Cetak Struk
+        <button type="button" onclick="printInvoice('${split.id}')"
+          class="flex-1 min-w-[120px] min-h-[44px] border border-surface-variant text-on-surface-variant text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span> Cetak Struk
         </button>
         ` : ''}
       </div>
@@ -526,7 +520,7 @@ function setupSocket() {
         }
       });
       renderOrders();
-      showToast(`Pesanan diperbarui: ${data.status}`, 'info');
+      showToast(`Pesanan diperbarui: ${getStatusLabel(data.status)}`, 'info');
     });
   } catch (e) {
     console.error('Socket setup failed:', e);
@@ -619,12 +613,12 @@ function openRatingModal(stallId, splitId) {
     return `
       <div class="border border-surface-container-highest rounded-xl p-3 bg-surface-container-lowest">
         <p class="font-medium text-sm text-on-surface mb-2">${item.menu_name_snapshot}</p>
-        <div class="flex gap-2 mb-3">
+        <div class="flex gap-1 mb-3">
           ${[1, 2, 3, 4, 5].map(n => `
-            <button onclick="selectItemStar('${item.menu_item_id}', ${n})" id="star-${item.menu_item_id}-${n}" class="text-3xl text-surface-container-highest hover:text-amber-400 transition">★</button>
+            <button type="button" onclick="selectItemStar('${item.menu_item_id}', ${n})" id="star-${item.menu_item_id}-${n}" aria-label="Beri ${n} bintang untuk ${item.menu_name_snapshot}" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-3xl text-[#78716c] hover:text-amber-700 transition-colors">★</button>
           `).join('')}
         </div>
-        <textarea onchange="updateItemComment('${item.menu_item_id}', this.value)" rows="2" placeholder="Tulis ulasan (opsional)..."
+        <textarea onchange="updateItemComment('${item.menu_item_id}', this.value)" rows="2" placeholder="Tulis ulasan (opsional)..." aria-label="Ulasan untuk ${item.menu_name_snapshot}"
           class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-xs bg-surface focus:ring-2 focus:ring-primary resize-none"></textarea>
       </div>
     `;
@@ -641,7 +635,7 @@ function selectItemStar(menuItemId, n) {
   ratingItemsState[menuItemId].stars = n;
   for (let i = 1; i <= 5; i++) {
     const btn = document.getElementById(`star-${menuItemId}-${i}`);
-    if (btn) btn.style.color = i <= n ? '#f59e0b' : '#e0e3e6';
+    if (btn) btn.style.color = i <= n ? '#b45309' : '#78716c';
   }
 }
 
