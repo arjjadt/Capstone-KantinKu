@@ -1,7 +1,7 @@
 const mysql = require('mysql2/promise');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const dbConfig = {

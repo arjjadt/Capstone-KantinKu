@@ -1,7 +1,7 @@
 const db = require('../config/database');
 const fs = require('fs');
 const apiResponse = require('../utils/apiResponse');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const generateCode = require('../utils/generateCode');
 const generateQueueNumber = require('../utils/generateQueueNumber');
 const socketConfig = require('../config/socket');
