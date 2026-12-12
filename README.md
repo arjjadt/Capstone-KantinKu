@@ -10,7 +10,7 @@ KantinKu memudahkan mahasiswa dan sivitas kampus memesan makanan secara daring (
 
 - **Multi-Stall Split-Order:** Satu kali checkout dapat memuat menu dari beberapa warung berbeda dan otomatis dipecah menjadi sub-antrean mandiri (`ORDER_SPLITS`) dengan nomor antrean harian, snapshot harga (`ORDER_ITEMS`), serta kode pickup 6-digit kriptografis (`crypto.randomInt`).
 - **Pembayaran QRIS Terpusat Admin (Anti No-Show):**
-  - Pembeli melakukan scan **QRIS Admin KantinKu — BCA** dan mengunggah foto bukti transfer (maks. 10MB) dalam batas waktu **30 menit**.
+  - Pembeli melakukan scan **QRIS Admin KantinKu — GoPay Merchant** (**PEONIEZ TREATS, PONDOK ME**, NMID `ID1025421776978`) dan mengunggah foto bukti transfer (maks. 10MB) dalam batas waktu **30 menit**.
   - Pesanan belum masuk ke antrean maupun laporan omzet penjual sebelum Admin mengonfirmasi lunas (`status = 'paid'`, wajib menyertakan `proof_url`).
   - Sweeper otomatis 60 detik membatalkan pesanan belum unggah bukti > 30 menit (`expireUnpaidOrders`) dan pesanan `ready` tak terambil > 30 menit (`expireReadyOrders`).
 - **Riwayat Transaksi Permanen (Behavior Analysis & Audit Trail):** Baik pembeli maupun penjual tidak dapat menghapus riwayat pesanan (endpoint hapus riwayat dicabut / `404`), sehingga data transaksi tetap utuh untuk analisis perilaku pengguna dan audit.
