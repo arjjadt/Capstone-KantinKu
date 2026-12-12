@@ -180,6 +180,15 @@ CREATE TABLE IF NOT EXISTS PAYMENTS (
     CONSTRAINT fk_payments_verified_by FOREIGN KEY (verified_by) REFERENCES ADMINS(user_id) ON DELETE SET NULL
 );
 
+-- 13. TABEL REVOKED_TOKENS (Server-Side JWT Revocation / CWE-613)
+CREATE TABLE IF NOT EXISTS REVOKED_TOKENS (
+    jti CHAR(36) PRIMARY KEY,
+    user_id CHAR(36) NULL,
+    expires_at TIMESTAMP NOT NULL,
+    revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES USERS(id) ON DELETE CASCADE
+);
+
 -- INDEXES
 CREATE INDEX idx_orders_buyer ON ORDERS(buyer_user_id);
 CREATE INDEX idx_order_splits_stall ON ORDER_SPLITS(stall_id, status);
@@ -188,3 +197,4 @@ CREATE INDEX idx_menu_stall ON MENU_ITEMS(stall_id);
 CREATE INDEX idx_applications_type_status ON APPLICATIONS(type, status);
 CREATE INDEX idx_stalls_status ON STALLS(status);
 CREATE INDEX idx_payments_status ON PAYMENTS(status);
+CREATE INDEX idx_revoked_tokens_expires ON REVOKED_TOKENS(expires_at);

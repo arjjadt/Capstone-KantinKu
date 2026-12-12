@@ -1,13 +1,27 @@
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 const fs = require('fs');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+// Validate JWT_SECRET configuration on startup
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  console.error('FATAL: JWT_SECRET is not configured in environment (.env). Refusing to start.');
+  process.exit(1);
+}
+if (
+  process.env.JWT_SECRET.length < 32 ||
+  process.env.JWT_SECRET === 'super_secret_kantinku_jwt_key'
+) {
+  console.warn('[SECURITY WARNING] JWT_SECRET menggunakan nilai default atau panjang < 32 karakter. Gunakan secret acak kuat untuk produksi.');
+}
 
 const socketConfig = require('./config/socket');
 const errorHandler = require('./middleware/errorHandler');
 const { expireReadyOrders, expireUnpaidOrders } = require('./utils/expireReadyOrders');
+const { purgeExpiredRevokedTokens } = require('./utils/tokenRevocation');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -26,6 +40,24 @@ const server = http.createServer(app);
 
 // Initialize Socket.IO
 socketConfig.init(server);
+
+// Security Headers (OWASP A05)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://cdn.tailwindcss.com'],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com'],
+      connectSrc: ["'self'", 'http://localhost:5000', 'http://127.0.0.1:5000', 'ws:', 'wss:'],
+      frameAncestors: ["'none'"],
+      upgradeInsecureRequests: null
+    }
+  },
+  crossOriginResourcePolicy: { policy: 'same-site' }
+}));
 
 // Middleware
 app.use(cors());
@@ -71,11 +103,11 @@ server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
-// Sweep expired verification codes and unpaid QRIS orders every minute so queues stay clean
-// even when nobody is polling.
+// Sweep expired verification codes, unpaid QRIS orders, and expired revoked tokens every minute
 const runExpirySweep = () => {
   expireReadyOrders().catch(err => console.error('Ready order expiry sweep failed:', err));
   expireUnpaidOrders().catch(err => console.error('Unpaid order expiry sweep failed:', err));
+  purgeExpiredRevokedTokens().catch(err => console.error('Revoked token purge failed:', err));
 };
 runExpirySweep();
 setInterval(runExpirySweep, 60 * 1000);
