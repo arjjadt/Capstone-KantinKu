@@ -51,7 +51,7 @@ async function refreshPendingPaymentBadge() {
 function setupAdminSocket() {
   try {
     if (typeof io !== 'function') return;
-    adminSocket = io(API_BASE_URL.replace('/api', ''), { auth: { token: getToken() } });
+    adminSocket = io({ auth: { token: getToken() } });
     if (typeof registerActiveSocket === 'function') registerActiveSocket(adminSocket);
     adminSocket.on('connect', () => console.log('Admin socket connected'));
     adminSocket.on('admin:payment_proof_uploaded', () => {
@@ -220,7 +220,7 @@ function getPaymentStatusBadge(p) {
 function renderPaymentCard(p) {
   const shortOrder = `#${p.order_id.slice(0, 8).toUpperCase()}`;
   const hasProof = !!p.proof_url;
-  const proofFullUrl = hasProof ? `${API_BASE_URL.replace('/api', '')}${p.proof_url}` : '';
+  const proofFullUrl = hasProof ? resolveAssetUrl(p.proof_url) : '';
   const buyerLabel = p.buyer_name || p.buyer_username || 'Pembeli';
   const splits = p.splits || [];
 

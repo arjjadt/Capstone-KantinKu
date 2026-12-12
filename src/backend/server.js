@@ -38,10 +38,55 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 const server = http.createServer(app);
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const parseAllowedOrigins = (raw) => {
+  if (!raw || !raw.trim()) return [];
+  return raw
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+};
+
+const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGIN);
+const isWildcardCors = allowedOrigins.length === 0 || allowedOrigins.includes('*');
+const explicitCorsOrigins = allowedOrigins.filter(origin => origin !== '*');
+
+const corsOrigin = isWildcardCors
+  ? '*'
+  : (origin, callback) => {
+      // Allow same-origin / non-browser requests without Origin header (e.g. healthchecks, CLI/E2E)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    };
+
+// Trust reverse proxy (nginx-proxy + Cloudflare Tunnel) so req.ip & rate-limiter see real visitor IP
+const rawTrustProxy = process.env.TRUST_PROXY;
+if (rawTrustProxy !== undefined && rawTrustProxy !== '') {
+  const normalized = rawTrustProxy.trim().toLowerCase();
+  if (normalized === 'false' || normalized === '0') {
+    app.set('trust proxy', false);
+  } else if (normalized === 'true') {
+    app.set('trust proxy', 1);
+  } else if (/^\d+$/.test(normalized)) {
+    app.set('trust proxy', Number(normalized));
+  } else {
+    app.set('trust proxy', rawTrustProxy.trim());
+  }
+} else if (isProduction) {
+  app.set('trust proxy', 1);
+}
+
 // Initialize Socket.IO
-socketConfig.init(server);
+socketConfig.init(server, { corsOrigin });
 
 // Security Headers (OWASP A05)
+const devConnectOrigins = isProduction ? [] : ['http://localhost:5000', 'http://127.0.0.1:5000'];
+const cspConnectSrc = Array.from(new Set(["'self'", 'ws:', 'wss:', ...devConnectOrigins, ...explicitCorsOrigins]));
+const cspImgSrc = Array.from(new Set(["'self'", 'data:', 'blob:', 'https://images.unsplash.com', ...explicitCorsOrigins]));
+
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -50,17 +95,22 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-      imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com'],
-      connectSrc: ["'self'", 'http://localhost:5000', 'http://127.0.0.1:5000', 'ws:', 'wss:'],
+      imgSrc: cspImgSrc,
+      connectSrc: cspConnectSrc,
       frameAncestors: ["'none'"],
       upgradeInsecureRequests: null
     }
   },
-  crossOriginResourcePolicy: { policy: 'same-site' }
+  crossOriginResourcePolicy: { policy: 'same-site' },
+  hsts: isProduction ? { maxAge: 15552000, includeSubDomains: false } : false
 }));
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: corsOrigin,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

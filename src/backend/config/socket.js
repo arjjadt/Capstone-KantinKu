@@ -5,11 +5,36 @@ const { isTokenRevoked } = require('../utils/tokenRevocation');
 
 let io;
 
+const parseAllowedOrigins = (raw) => {
+  if (!raw || !raw.trim()) return [];
+  return raw
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+};
+
+const buildDefaultCorsOrigin = () => {
+  const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGIN);
+  if (allowedOrigins.length === 0 || allowedOrigins.includes('*')) {
+    return '*';
+  }
+  return (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  };
+};
+
 module.exports = {
-  init: (httpServer) => {
+  init: (httpServer, options = {}) => {
+    const corsOrigin = options.corsOrigin !== undefined
+      ? options.corsOrigin
+      : buildDefaultCorsOrigin();
+
     io = socketIo(httpServer, {
       cors: {
-        origin: '*', // Adjust for production
+        origin: corsOrigin,
         methods: ['GET', 'POST']
       }
     });

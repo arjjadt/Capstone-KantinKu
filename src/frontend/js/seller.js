@@ -106,7 +106,7 @@ async function loadCatalog() {
       return;
     }
     grid.innerHTML = menus.map(menu => {
-      const imgUrl = menu.photo_url ? `${API_BASE_URL.replace('/api','')}${menu.photo_url}` : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
+      const imgUrl = menu.photo_url ? resolveAssetUrl(menu.photo_url) : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
       const isAvailable = menu.availability === 'available';
       return `
         <div class="menu-card bg-surface-container-lowest rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
@@ -548,7 +548,7 @@ async function handleSaveSettings() {
 // ── Socket.IO ──────────────────────────────────
 function setupSellerSocket() {
   try {
-    sellerSocket = io(API_BASE_URL.replace('/api', ''), { auth: { token: getToken() } });
+    sellerSocket = io({ auth: { token: getToken() } });
     if (typeof registerActiveSocket === 'function') registerActiveSocket(sellerSocket);
     sellerSocket.on('connect', () => console.log('Seller socket connected'));
     sellerSocket.on('seller:new_order', (data) => {
