@@ -481,6 +481,7 @@ function setupSocket() {
     socket = io(API_BASE_URL.replace('/api', ''), {
       auth: { token: getToken() }
     });
+    if (typeof registerActiveSocket === 'function') registerActiveSocket(socket);
 
     socket.on('connect', () => {
       console.log('Socket connected');

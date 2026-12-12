@@ -543,6 +543,7 @@ async function handleSaveSettings() {
 function setupSellerSocket() {
   try {
     sellerSocket = io(API_BASE_URL.replace('/api', ''), { auth: { token: getToken() } });
+    if (typeof registerActiveSocket === 'function') registerActiveSocket(sellerSocket);
     sellerSocket.on('connect', () => console.log('Seller socket connected'));
     sellerSocket.on('seller:new_order', (data) => {
       showToast(`Pesanan baru masuk! #${data.queueNumber}`, 'success');

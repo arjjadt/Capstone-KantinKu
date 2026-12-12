@@ -52,6 +52,7 @@ function setupAdminSocket() {
   try {
     if (typeof io !== 'function') return;
     adminSocket = io(API_BASE_URL.replace('/api', ''), { auth: { token: getToken() } });
+    if (typeof registerActiveSocket === 'function') registerActiveSocket(adminSocket);
     adminSocket.on('connect', () => console.log('Admin socket connected'));
     adminSocket.on('admin:payment_proof_uploaded', () => {
       showToast('Bukti pembayaran QRIS baru diunggah pembeli!', 'info');

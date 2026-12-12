@@ -136,10 +136,10 @@ async function handleChangePassword() {
       method: 'PATCH',
       body: JSON.stringify({ old_password: current, new_password: newPw })
     });
-    showToast('Password berhasil diubah!', 'success');
     document.getElementById('pw-current').value = '';
     document.getElementById('pw-new').value = '';
     document.getElementById('pw-confirm').value = '';
+    logout('Password berhasil diubah. Silakan login kembali dengan password baru.', { skipServerCall: true });
   } catch (error) {
     showToast(error.message || 'Gagal mengubah password', 'error');
   } finally {
