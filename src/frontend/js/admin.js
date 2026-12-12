@@ -83,44 +83,44 @@ async function loadOverview() {
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
-          <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-primary">group</span></div>
+          <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-primary" aria-hidden="true">group</span></div>
           <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${stats.total_users || 0}</p>
           <p class="text-xs text-on-surface-variant">Total Pengguna</p>
         </div>
         <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
-          <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-secondary">location_city</span></div>
+          <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-secondary" aria-hidden="true">location_city</span></div>
           <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${metrics.active_umkm || 0}</p>
           <p class="text-xs text-on-surface-variant">UMKM Aktif</p>
         </div>
         <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
-          <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-tertiary">receipt_long</span></div>
+          <div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-tertiary" aria-hidden="true">receipt_long</span></div>
           <p class="text-xl sm:text-2xl font-extrabold text-on-surface tabular-nums">${metrics.total_orders || 0}</p>
           <p class="text-xs text-on-surface-variant">Total Pesanan Lunas</p>
         </div>
         <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-amber-600">payments</span></div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center mb-2"><span class="material-symbols-outlined text-amber-700" aria-hidden="true">payments</span></div>
           <p class="text-lg sm:text-2xl font-extrabold text-on-surface break-words tabular-nums">${formatRupiah(metrics.total_revenue || 0)}</p>
-          <p class="text-xs text-on-surface-variant">Total Revenue</p>
+          <p class="text-xs text-on-surface-variant">Total Pendapatan</p>
         </div>
       </div>
 
       <!-- Pending Alerts -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         ${metrics.pending_payments > 0 ? `
-        <div class="bg-primary/5 border border-primary/25 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-primary hover:shadow-md transition" onclick="switchAdminTab('payments')">
-          <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary">qr_code_scanner</span></div>
+        <button type="button" class="w-full text-left bg-primary/5 border border-primary/25 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:border-primary hover:shadow-md transition-colors transition-shadow" onclick="switchAdminTab('payments')">
+          <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary" aria-hidden="true">qr_code_scanner</span></div>
           <div><p class="text-lg font-extrabold text-primary tabular-nums">${metrics.pending_payments}</p><p class="text-xs text-on-surface-variant">Pembayaran QRIS menunggu verifikasi</p></div>
-        </div>` : ''}
+        </button>` : ''}
         ${metrics.pending_umkm_applications > 0 ? `
-        <div class="bg-amber-50 border border-amber-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-amber-400 hover:shadow-md transition" onclick="switchAdminTab('umkm-apps')">
-          <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-amber-700">pending_actions</span></div>
-          <div><p class="text-lg font-extrabold text-amber-800 tabular-nums">${metrics.pending_umkm_applications}</p><p class="text-xs text-amber-700">Pengajuan UMKM menunggu review</p></div>
-        </div>` : ''}
+        <button type="button" class="w-full text-left bg-amber-50 border border-amber-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:border-amber-400 hover:shadow-md transition-colors transition-shadow" onclick="switchAdminTab('umkm-apps')">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-amber-700" aria-hidden="true">pending_actions</span></div>
+          <div><p class="text-lg font-extrabold text-amber-800 tabular-nums">${metrics.pending_umkm_applications}</p><p class="text-xs text-amber-700">Pengajuan UMKM menunggu tinjauan</p></div>
+        </button>` : ''}
         ${metrics.pending_stall_applications > 0 ? `
-        <div class="bg-blue-50 border border-blue-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 cursor-pointer hover:border-blue-400 hover:shadow-md transition" onclick="switchAdminTab('stall-apps')">
-          <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-blue-700">pending_actions</span></div>
-          <div><p class="text-lg font-extrabold text-blue-800 tabular-nums">${metrics.pending_stall_applications}</p><p class="text-xs text-blue-700">Pengajuan Warung menunggu review</p></div>
-        </div>` : ''}
+        <button type="button" class="w-full text-left bg-blue-50 border border-blue-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:border-blue-400 hover:shadow-md transition-colors transition-shadow" onclick="switchAdminTab('stall-apps')">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-blue-700" aria-hidden="true">pending_actions</span></div>
+          <div><p class="text-lg font-extrabold text-blue-800 tabular-nums">${metrics.pending_stall_applications}</p><p class="text-xs text-blue-700">Pengajuan Warung menunggu tinjauan</p></div>
+        </button>` : ''}
       </div>
 
       <!-- Performance -->
@@ -165,7 +165,7 @@ async function loadOverview() {
       </div>
     `;
   } catch (e) {
-    container.innerHTML = '<p class="text-sm text-error py-8">Gagal memuat data</p>';
+    container.innerHTML = renderErrorState('Gagal memuat ringkasan admin.', 'loadOverview()');
   }
 }
 
@@ -175,7 +175,7 @@ async function loadPayments(filter = 'pending') {
   ['pending', 'paid', 'failed', 'all'].forEach(f => {
     const btn = document.getElementById(`pay-filter-${f}`);
     if (btn) {
-      btn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${f === filter ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
+      btn.className = `min-h-[40px] px-3.5 py-2 rounded-full text-xs font-semibold transition-colors ${f === filter ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`;
     }
   });
 
@@ -200,21 +200,21 @@ async function loadPayments(filter = 'pending') {
 
     list.innerHTML = payments.map(p => renderPaymentCard(p)).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-sm text-error text-center py-8">Gagal memuat data pembayaran</p>';
+    list.innerHTML = renderErrorState('Gagal memuat data pembayaran QRIS.', `loadPayments('${filter}')`);
   }
 }
 
 function getPaymentStatusBadge(p) {
   if (p.status === 'paid') {
-    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20"><span class="material-symbols-outlined text-[14px]">verified</span>Lunas</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-600/20"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>Lunas</span>`;
   }
   if (p.status === 'failed') {
-    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20"><span class="material-symbols-outlined text-[14px]">cancel</span>Ditolak / Expired</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-red-50 text-red-800 ring-red-600/20"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>Ditolak / Kedaluwarsa</span>`;
   }
   if (p.proof_url) {
-    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-blue-50 text-blue-800 ring-blue-600/20"><span class="material-symbols-outlined text-[14px]">hourglass_top</span>Bukti Terunggah</span>`;
+    return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-blue-50 text-blue-800 ring-blue-600/20"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">hourglass_top</span>Bukti Terunggah</span>`;
   }
-  return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20"><span class="material-symbols-outlined text-[14px]">schedule</span>Belum Upload Bukti</span>`;
+  return `<span class="kk-pill px-2.5 py-1 text-xs ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-600/20"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>Belum Upload Bukti</span>`;
 }
 
 function renderPaymentCard(p) {
@@ -266,24 +266,24 @@ function renderPaymentCard(p) {
       <!-- Actions -->
       <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-surface-container">
         ${hasProof ? `
-          <button onclick="openPaymentProofModal('${proofFullUrl}', '${shortOrder} — ${buyerLabel.replace(/'/g, "\\'")}', '${formatRupiah(p.amount)}')"
-            class="flex-1 min-w-[150px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-secondary/10 text-secondary hover:bg-secondary/20 transition flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">receipt</span>Lihat Bukti Transfer
+          <button type="button" onclick="openPaymentProofModal('${proofFullUrl}', '${shortOrder} (${buyerLabel.replace(/'/g, "\\'")})', '${formatRupiah(p.amount)}')"
+            class="flex-1 min-w-[150px] min-h-[44px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-secondary/10 text-secondary hover:bg-secondary/20 transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>Lihat Bukti Transfer
           </button>
         ` : `
           <span class="text-xs text-amber-800 bg-amber-50 px-3 py-2 rounded-xl flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[16px]">info</span>Pembeli belum mengunggah bukti bayar
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>Pembeli belum mengunggah bukti bayar
           </span>
         `}
 
         ${p.status === 'pending' ? `
-          <button onclick="approvePayment('${p.id}')" ${!hasProof ? 'disabled title="Menunggu pembeli mengunggah bukti bayar"' : ''}
-            class="flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-tertiary text-on-tertiary hover:bg-on-tertiary-container transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
-            <span class="material-symbols-outlined text-[18px]">check_circle</span>Konfirmasi Lunas
+          <button type="button" onclick="approvePayment('${p.id}')" ${!hasProof ? 'disabled title="Menunggu pembeli mengunggah bukti bayar"' : ''}
+            class="flex-1 min-w-[140px] min-h-[44px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-tertiary text-on-tertiary hover:bg-on-tertiary-container transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>Konfirmasi Lunas
           </button>
-          <button onclick="openRejectPaymentModal('${p.id}')"
-            class="flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-error/10 text-error hover:bg-error/20 transition flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">cancel</span>Tolak
+          <button type="button" onclick="openRejectPaymentModal('${p.id}')"
+            class="flex-1 min-w-[120px] min-h-[44px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-error/10 text-error hover:bg-error/20 transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>Tolak
           </button>
         ` : ''}
       </div>
@@ -378,13 +378,13 @@ async function loadUmkmApps() {
         ` : ''}
         ${app.status === 'pending' ? `
         <div class="flex gap-2">
-          <button onclick="openReviewModal('${app.id}', 'umkm', '${app.proposed_name.replace(/'/g,"\\'")}')" class="flex-1 bg-tertiary text-on-tertiary text-sm font-semibold py-2 rounded-xl hover:bg-on-tertiary-container transition">Review</button>
+          <button type="button" onclick="openReviewModal('${app.id}', 'umkm', '${app.proposed_name.replace(/'/g,"\\'")}')" class="flex-1 min-h-[44px] bg-tertiary text-on-tertiary text-sm font-semibold py-2.5 rounded-xl hover:bg-on-tertiary-container transition-colors">Tinjau</button>
         </div>
         ` : app.admin_notes ? `<p class="text-xs text-on-surface-variant italic">Admin: ${app.admin_notes}</p>` : ''}
       </div>
     `).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-sm text-error">Gagal memuat data</p>';
+    list.innerHTML = renderErrorState('Gagal memuat daftar pengajuan UMKM.', 'loadUmkmApps()');
   }
 }
 
@@ -407,12 +407,12 @@ async function loadStallApps() {
           ${getStatusBadge(app.status)}
         </div>
         ${app.status === 'pending' ? `
-        <button onclick="openReviewModal('${app.id}', 'stall', '${app.proposed_name.replace(/'/g,"\\'")}')" class="w-full bg-tertiary text-on-tertiary text-sm font-semibold py-2 rounded-xl hover:bg-on-tertiary-container transition">Review</button>
+        <button type="button" onclick="openReviewModal('${app.id}', 'stall', '${app.proposed_name.replace(/'/g,"\\'")}')" class="w-full min-h-[44px] bg-tertiary text-on-tertiary text-sm font-semibold py-2.5 rounded-xl hover:bg-on-tertiary-container transition-colors">Tinjau</button>
         ` : app.admin_notes ? `<p class="text-xs text-on-surface-variant italic">Admin: ${app.admin_notes}</p>` : ''}
       </div>
     `).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-sm text-error">Gagal memuat data</p>';
+    list.innerHTML = renderErrorState('Gagal memuat daftar pengajuan warung.', 'loadStallApps()');
   }
 }
 
@@ -420,7 +420,7 @@ async function loadStallApps() {
 function openReviewModal(id, type, name) {
   document.getElementById('review-id').value = id;
   document.getElementById('review-type').value = type;
-  document.getElementById('review-modal-title').textContent = `Review: ${name}`;
+  document.getElementById('review-modal-title').textContent = `Tinjau: ${name}`;
   document.getElementById('review-notes').value = '';
   document.getElementById('review-detail').innerHTML = `<p class="font-medium">Nama: ${name}</p>`;
   document.getElementById('review-modal').classList.remove('hidden');
@@ -487,7 +487,7 @@ async function loadUsers() {
       </div>
     `;
   } catch (e) {
-    container.innerHTML = '<p class="text-sm text-error">Gagal memuat pengguna</p>';
+    container.innerHTML = renderErrorState('Gagal memuat daftar pengguna.', 'loadUsers()');
   }
 }
 
@@ -506,17 +506,17 @@ async function loadUmkmMgmt() {
           <p class="text-xs text-on-surface-variant">${u.city_region} · ${u.status}</p>
         </div>
         <div class="flex gap-1 flex-shrink-0">
-          <button onclick="openEditUmkmModal('${u.id}', '${u.name.replace(/'/g,"\\'")}', '${(u.description || '').replace(/'/g,"\\'")}', '${(u.city_region || '').replace(/'/g,"\\'")}', '${(u.full_address || '').replace(/'/g,"\\'")}')" class="p-2 text-primary hover:bg-primary/10 rounded-lg transition">
-            <span class="material-symbols-outlined text-[18px]">edit</span>
+          <button type="button" aria-label="Edit UMKM ${u.name}" onclick="openEditUmkmModal('${u.id}', '${u.name.replace(/'/g,"\\'")}', '${(u.description || '').replace(/'/g,"\\'")}', '${(u.city_region || '').replace(/'/g,"\\'")}', '${(u.full_address || '').replace(/'/g,"\\'")}')" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
           </button>
-          <button onclick="if(confirm('Hapus UMKM ${u.name.replace(/'/g,"\\'")}?')){deleteUmkm('${u.id}')}" class="p-2 text-error hover:bg-error-container/30 rounded-lg transition">
-            <span class="material-symbols-outlined text-[18px]">delete</span>
+          <button type="button" aria-label="Hapus UMKM ${u.name}" onclick="if(confirm('Hapus UMKM ${u.name.replace(/'/g,"\\'")}?')){deleteUmkm('${u.id}')}" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-error hover:bg-error-container/30 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
           </button>
         </div>
       </div>
     `).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-sm text-error">Gagal memuat data</p>';
+    list.innerHTML = renderErrorState('Gagal memuat daftar UMKM.', 'loadUmkmMgmt()');
   }
 }
 
@@ -577,20 +577,20 @@ async function loadStallMgmt() {
   try {
     const res = await fetchApi('/admin/stalls');
     const stalls = res.data || [];
-    if (stalls.length === 0) { list.innerHTML = renderEmptyState('storefront', 'Belum ada warung', 'Klik "Tambah Seller" atau setujui pengajuan warung.'); return; }
+    if (stalls.length === 0) { list.innerHTML = renderEmptyState('storefront', 'Belum ada warung', 'Klik "Tambah Penjual" atau setujui pengajuan warung.'); return; }
     list.innerHTML = stalls.map(s => `
       <div class="bg-surface-container-lowest rounded-2xl border border-slate-200/80 shadow-sm p-4 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <p class="font-bold text-on-surface text-sm truncate">${s.name}</p>
-          <p class="text-xs text-on-surface-variant">Owner: ${s.owner_name || s.owner_id || '-'}</p>
+          <p class="text-xs text-on-surface-variant">Pemilik: ${s.owner_name || s.owner_id || '-'}</p>
         </div>
-        <button onclick="if(confirm('Hapus warung ${s.name.replace(/'/g,"\\'")}?')){deleteStall('${s.id}')}" class="p-2 text-error hover:bg-error-container/30 rounded-lg transition flex-shrink-0">
-          <span class="material-symbols-outlined text-[18px]">delete</span>
+        <button type="button" aria-label="Hapus warung ${s.name}" onclick="if(confirm('Hapus warung ${s.name.replace(/'/g,"\\'")}?')){deleteStall('${s.id}')}" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-error hover:bg-error-container/30 rounded-lg transition-colors flex-shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
         </button>
       </div>
     `).join('');
   } catch (e) {
-    list.innerHTML = '<p class="text-sm text-error">Gagal memuat data</p>';
+    list.innerHTML = renderErrorState('Gagal memuat daftar warung.', 'loadStallMgmt()');
   }
 }
 
@@ -637,7 +637,7 @@ async function submitCreateUmkm(e) {
 async function openCreateSellerModal() {
   document.getElementById('create-seller-form').reset();
   const select = document.getElementById('cs-umkm-id');
-  select.innerHTML = '<option value="">— Buat UMKM baru —</option>';
+  select.innerHTML = '<option value="">-- Buat UMKM baru --</option>';
 
   try {
     const res = await fetchApi('/admin/umkm');
@@ -697,14 +697,14 @@ async function submitCreateSeller(e) {
       body: JSON.stringify(payload)
     });
 
-    showToast('Seller & warung berhasil dibuat', 'success');
+    showToast('Penjual & warung berhasil dibuat', 'success');
     closeCreateSellerModal();
     loadStallMgmt();
     if (payload.umkm_location_id === null) loadUmkmMgmt();
     console.log('Created seller:', res.data);
   } catch (error) {
-    showToast(error.message || 'Gagal membuat seller', 'error');
+    showToast(error.message || 'Gagal membuat penjual', 'error');
   } finally {
-    btn.disabled = false; btn.textContent = 'Buat Seller';
+    btn.disabled = false; btn.textContent = 'Buat Penjual';
   }
 }

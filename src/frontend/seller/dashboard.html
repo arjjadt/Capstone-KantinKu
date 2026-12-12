@@ -9,47 +9,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on-primary":"#ffffff","primary-container":"#ff6b35","on-primary-container":"#5f1900","secondary":"#24619d","on-secondary":"#ffffff","secondary-container":"#87bcfe","on-secondary-container":"#1a4773","tertiary":"#006d3e","on-tertiary":"#ffffff","tertiary-container":"#00b067","on-tertiary-container":"#00512c","error":"#ba1a1a","on-error":"#ffffff","error-container":"#ffdad6","on-error-container":"#8c1212","background":"#f7f9fc","on-background":"#191c1e","surface":"#f7f9fc","on-surface":"#191c1e","surface-variant":"#e0e3e6","on-surface-variant":"#594139","outline":"#8d7168","outline-variant":"#e1bfb5","surface-dim":"#d8dadd","surface-container-lowest":"#ffffff","surface-container-low":"#f2f4f7","surface-container":"#eceef1","surface-container-high":"#e6e8eb","surface-container-highest":"#e0e3e6","inverse-surface":"#2d3133","inverse-on-surface":"#eff1f4","inverse-primary":"#ffb59d"},fontFamily:{sans:["Plus Jakarta Sans","system-ui","sans-serif"]}}}}
 </script>
 <link rel="stylesheet" href="../css/polish.css"/>
 <style>
-  .toggle-switch{position:relative;width:44px;height:24px;background:#e0e3e6;border-radius:12px;cursor:pointer;transition:background .3s}
+  .toggle-switch{position:relative;display:inline-block;width:44px;height:24px;padding:0;border:0;background:#e0e3e6;border-radius:12px;cursor:pointer;transition:background .3s;flex-shrink:0}
+  .toggle-switch::before{content:'';position:absolute;inset:-10px 0}
   .toggle-switch.active{background:#006d3e}
   .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:white;border-radius:50%;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .toggle-switch.active::after{transform:translateX(20px)}
 </style>
 </head>
 <body class="bg-surface-container-low min-h-screen font-sans antialiased">
+<a href="#main-content" class="kk-skip-link">Lewati ke konten dashboard</a>
 <div class="flex min-h-screen">
   <!-- Sidebar (Desktop) -->
   <aside class="hidden lg:flex flex-col w-64 bg-inverse-surface text-inverse-on-surface flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
     <div class="p-6 border-b border-white/10">
       <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-inverse-primary text-[28px]" style="font-variation-settings:'FILL' 1">restaurant</span>
+        <span class="material-symbols-outlined text-inverse-primary text-[28px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">restaurant</span>
         <span class="text-xl font-bold text-inverse-primary">KantinKu</span>
       </div>
       <p class="text-xs text-inverse-on-surface/60 mt-1">Dashboard Penjual</p>
     </div>
-    <nav class="flex-1 py-4 space-y-1 px-3" id="sidebar-nav">
-      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
-        <span class="material-symbols-outlined text-[20px]">dashboard</span>Dashboard
+    <nav aria-label="Menu dashboard penjual" class="flex-1 py-4 space-y-1 px-3" id="sidebar-nav">
+      <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-white/5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>Dashboard
       </button>
-      <button onclick="switchTab('catalog')" data-tab="catalog" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
-        <span class="material-symbols-outlined text-[20px]">restaurant_menu</span>Katalog Menu
+      <button type="button" onclick="switchTab('catalog')" data-tab="catalog" class="tab-btn w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-white/5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>Katalog Menu
       </button>
-      <button onclick="switchTab('queue')" data-tab="queue" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
-        <span class="material-symbols-outlined text-[20px]">receipt_long</span>Antrian
+      <button type="button" onclick="switchTab('queue')" data-tab="queue" class="tab-btn w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-white/5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>Antrean
       </button>
-      <button onclick="switchTab('reports')" data-tab="reports" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
-        <span class="material-symbols-outlined text-[20px]">bar_chart</span>Laporan
+      <button type="button" onclick="switchTab('reports')" data-tab="reports" class="tab-btn w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-white/5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>Laporan
       </button>
-      <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-white/5">
-        <span class="material-symbols-outlined text-[20px]">settings</span>Pengaturan
+      <button type="button" onclick="switchTab('settings')" data-tab="settings" class="tab-btn w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-white/5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>Pengaturan
       </button>
     </nav>
     <div class="p-4 border-t border-white/10">
-      <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition">
-        <span class="material-symbols-outlined text-[20px]">logout</span>Keluar
+      <button type="button" onclick="logout()" class="w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar
       </button>
     </div>
   </aside>
@@ -59,27 +61,28 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
     <!-- Mobile & Tablet Top Nav -->
     <header class="lg:hidden sticky top-0 z-40 bg-surface/80 backdrop-blur-xl border-b border-surface-container-high">
       <div class="px-4 h-14 flex items-center justify-between">
-        <span class="text-lg font-bold text-primary">KantinKu Seller</span>
-        <button onclick="logout()" class="p-2 text-error"><span class="material-symbols-outlined">logout</span></button>
+        <span class="text-lg font-bold text-primary">KantinKu Penjual</span>
+        <button type="button" onclick="logout()" aria-label="Keluar dari akun" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center p-2 text-error hover:bg-error/10 rounded-full transition-colors"><span class="material-symbols-outlined" aria-hidden="true">logout</span></button>
       </div>
-      <div class="flex overflow-x-auto no-scrollbar gap-1 px-3 pb-2" id="mobile-tabs">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Dashboard</button>
-        <button onclick="switchTab('catalog')" data-tab="catalog" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Katalog</button>
-        <button onclick="switchTab('queue')" data-tab="queue" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Antrian</button>
-        <button onclick="switchTab('reports')" data-tab="reports" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Laporan</button>
-        <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-full border border-transparent transition">Setting</button>
+      <div class="flex overflow-x-auto no-scrollbar gap-1.5 px-3 pb-2.5" id="mobile-tabs">
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-full border border-transparent transition-colors">Dashboard</button>
+        <button type="button" onclick="switchTab('catalog')" data-tab="catalog" class="tab-btn whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-full border border-transparent transition-colors">Katalog</button>
+        <button type="button" onclick="switchTab('queue')" data-tab="queue" class="tab-btn whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-full border border-transparent transition-colors">Antrean</button>
+        <button type="button" onclick="switchTab('reports')" data-tab="reports" class="tab-btn whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-full border border-transparent transition-colors">Laporan</button>
+        <button type="button" onclick="switchTab('settings')" data-tab="settings" class="tab-btn whitespace-nowrap min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-full border border-transparent transition-colors">Pengaturan</button>
       </div>
     </header>
 
     <!-- Tab Contents -->
-    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+    <main id="main-content" class="flex-1 p-4 md:p-8 overflow-y-auto">
+      <h1 class="sr-only">Dashboard Penjual KantinKu</h1>
       <!-- Dashboard -->
       <div id="tab-dashboard" class="tab-content">
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h2 class="text-xl font-bold text-on-surface" id="welcome-msg">Dashboard</h2>
           <div class="flex items-center gap-2">
             <span class="text-sm font-semibold text-on-surface" id="store-status-text">Buka</span>
-            <div id="store-status-toggle" class="toggle-switch" onclick="toggleStoreStatus()"></div>
+            <button type="button" id="store-status-toggle" role="switch" aria-checked="true" aria-label="Ubah status buka atau tutup warung" class="toggle-switch" onclick="toggleStoreStatus()"></button>
           </div>
         </div>
         <p class="text-sm text-on-surface-variant mb-6">Ringkasan hari ini</p>
@@ -90,10 +93,10 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
       <!-- Catalog -->
       <div id="tab-catalog" class="tab-content hidden">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
           <h2 class="text-xl font-bold text-on-surface">Katalog Menu</h2>
-          <button onclick="openMenuModal()" class="bg-primary text-on-primary px-4 py-2 rounded-xl text-sm font-semibold hover:bg-on-primary-container transition flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">add</span>Tambah Menu
+          <button type="button" onclick="openMenuModal()" class="min-h-[44px] bg-primary text-on-primary px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-on-primary-container transition-colors flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Tambah Menu
           </button>
         </div>
         <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -101,14 +104,14 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 
       <!-- Queue -->
       <div id="tab-queue" class="tab-content hidden">
-        <h2 class="text-xl font-bold text-on-surface mb-4">Antrian Pesanan</h2>
+        <h2 class="text-xl font-bold text-on-surface mb-4">Antrean Pesanan</h2>
         <div class="flex flex-wrap items-center gap-2 mb-4">
-          <button onclick="switchQueueTab('active')" id="queue-tab-active" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-on-primary transition">Aktif</button>
-          <button onclick="switchQueueTab('history')" id="queue-tab-history" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition">Riwayat</button>
+          <button type="button" onclick="switchQueueTab('active')" id="queue-tab-active" class="min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-primary text-on-primary transition-colors">Aktif</button>
+          <button type="button" onclick="switchQueueTab('history')" id="queue-tab-history" class="min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition-colors">Riwayat</button>
           <div class="w-full sm:w-auto sm:ml-auto flex items-center gap-2">
             <label for="queue-sort" class="text-xs font-medium text-on-surface-variant whitespace-nowrap">Urutkan</label>
             <select id="queue-sort" onchange="setQueueSort(this.value)"
-              class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-surface-container-highest bg-surface text-sm text-on-surface focus:ring-2 focus:ring-primary">
+              class="flex-1 sm:flex-none min-h-[44px] px-3 py-2 rounded-lg border border-surface-container-highest bg-surface text-sm text-on-surface focus:ring-2 focus:ring-primary">
               <option value="asc">Tanggal &amp; waktu terlama</option>
               <option value="desc">Tanggal &amp; waktu terbaru</option>
             </select>
@@ -120,10 +123,10 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
       <!-- Reports -->
       <div id="tab-reports" class="tab-content hidden">
         <h2 class="text-xl font-bold text-on-surface mb-4">Laporan Pendapatan</h2>
-        <div class="flex gap-2 mb-6">
-          <button onclick="loadReport('daily')" id="report-daily" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-on-primary transition">Harian</button>
-          <button onclick="loadReport('weekly')" id="report-weekly" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition">Mingguan</button>
-          <button onclick="loadReport('monthly')" id="report-monthly" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition">Bulanan</button>
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button type="button" onclick="loadReport('daily')" id="report-daily" class="min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-primary text-on-primary transition-colors">Harian</button>
+          <button type="button" onclick="loadReport('weekly')" id="report-weekly" class="min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition-colors">Mingguan</button>
+          <button type="button" onclick="loadReport('monthly')" id="report-monthly" class="min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-surface-container text-on-surface-variant transition-colors">Bulanan</button>
         </div>
         <div id="report-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
       </div>
@@ -138,30 +141,30 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary":"#ab3500","on
 </div>
 
 <!-- Menu Modal -->
-<div id="menu-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
   <div class="modal-panel bg-surface-container-lowest rounded-2xl border border-slate-200/80 w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto">
     <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-surface-container-lowest z-10">
       <h3 id="menu-modal-title" class="font-bold text-on-surface">Tambah Menu</h3>
-      <button onclick="closeMenuModal()" class="p-1 hover:bg-surface-container rounded-full"><span class="material-symbols-outlined">close</span></button>
+      <button type="button" onclick="closeMenuModal()" aria-label="Tutup modal menu" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center hover:bg-surface-container rounded-full transition-colors"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
     <form id="menu-form" class="px-6 py-5 space-y-4">
       <input type="hidden" id="menu-edit-id"/>
       <div>
-        <label class="block text-xs font-medium text-on-surface mb-1">Nama Menu *</label>
-        <input id="menu-name" type="text" required placeholder="Nasi Goreng Spesial" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition"/>
+        <label for="menu-name" class="block text-xs font-medium text-on-surface mb-1">Nama Menu *</label>
+        <input id="menu-name" type="text" required placeholder="Nasi Goreng Spesial" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors"/>
       </div>
       <div>
-        <label class="block text-xs font-medium text-on-surface mb-1">Harga (Rp) *</label>
-        <input id="menu-price" type="number" required min="0" placeholder="15000" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition"/>
+        <label for="menu-price" class="block text-xs font-medium text-on-surface mb-1">Harga (Rp) *</label>
+        <input id="menu-price" type="number" required min="0" placeholder="15000" class="w-full px-3 py-2 border border-surface-container-highest rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary transition-colors"/>
       </div>
       <div>
-        <label class="block text-xs font-medium text-on-surface mb-1">Foto Menu</label>
+        <label for="menu-photo" class="block text-xs font-medium text-on-surface mb-1">Foto Menu</label>
         <input id="menu-photo" type="file" accept="image/*" class="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium file:cursor-pointer"/>
         <div id="menu-photo-preview" class="mt-2 hidden">
-          <img id="menu-photo-img" class="w-20 h-20 rounded-lg object-cover"/>
+          <img id="menu-photo-img" alt="Pratinjau foto menu" width="80" height="80" class="w-20 h-20 rounded-lg object-cover"/>
         </div>
       </div>
-      <button type="submit" id="menu-save-btn" class="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition">
+      <button type="submit" id="menu-save-btn" class="w-full min-h-[44px] bg-primary text-on-primary font-semibold py-2.5 rounded-xl hover:bg-on-primary-container transition-colors">
         Simpan Menu
       </button>
     </form>
