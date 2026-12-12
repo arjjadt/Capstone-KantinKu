@@ -58,7 +58,7 @@ async function loadUmkmDetail(umkmId) {
     headerEl.innerHTML = `
       <div class="relative rounded-2xl overflow-hidden bg-surface shadow-sm border border-surface-container-high">
         <div class="h-56 sm:h-72 bg-surface-container overflow-hidden">
-          <img src="${umkm.photo_url ? (umkm.photo_url.startsWith('http') ? umkm.photo_url : API_BASE_URL.replace('/api','') + umkm.photo_url) : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800'}"
+          <img src="${umkm.photo_url ? resolveAssetUrl(umkm.photo_url) : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800'}"
                alt="${umkm.name}" width="800" height="288" class="w-full h-full object-cover"
                onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800'"/>
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
@@ -119,7 +119,7 @@ async function loadStallMenus(stalls) {
           <a href="stall.html?id=${stall.id}" onclick="localStorage.setItem('selectedStallId', '${stall.id}')" class="flex-1 min-w-0 flex items-center gap-3 group">
             <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center overflow-hidden flex-shrink-0 group-hover:opacity-80 transition-opacity">
               ${stallData.photo_url
-                ? `<img src="${API_BASE_URL.replace('/api','')}${stallData.photo_url}" alt="Foto ${stallData.name}" width="40" height="40" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'material-symbols-outlined text-primary\\' aria-hidden=\\'true\\'>storefront</span>'" />`
+                ? `<img src="${resolveAssetUrl(stallData.photo_url)}" alt="Foto ${stallData.name}" width="40" height="40" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'material-symbols-outlined text-primary\\' aria-hidden=\\'true\\'>storefront</span>'" />`
                 : '<span class="material-symbols-outlined text-primary" aria-hidden="true">storefront</span>'}
             </div>
             <div class="flex-1 min-w-0 flex items-center justify-between">
@@ -169,7 +169,7 @@ function renderMenuCard(menu, stall) {
   const canBuy = isAvailable && isOpen;
   
   const imgUrl = menu.photo_url
-    ? (menu.photo_url.startsWith('http') ? menu.photo_url : `${API_BASE_URL.replace('/api','')}${menu.photo_url}`)
+    ? resolveAssetUrl(menu.photo_url)
     : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
 
   return `
@@ -454,7 +454,7 @@ async function openReviewsModal(stallId) {
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center overflow-hidden">
-              ${r.user_avatar ? `<img src="${API_BASE_URL.replace('/api','')}${r.user_avatar}" alt="Avatar ${r.user_name || 'Pembeli'}" width="32" height="32" loading="lazy" class="w-full h-full object-cover"/>` : '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">person</span>'}
+              ${r.user_avatar ? `<img src="${resolveAssetUrl(r.user_avatar)}" alt="Avatar ${r.user_name || 'Pembeli'}" width="32" height="32" loading="lazy" class="w-full h-full object-cover"/>` : '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">person</span>'}
             </div>
             <div>
               <p class="text-sm font-semibold text-on-surface">${r.user_name}</p>

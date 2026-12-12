@@ -122,7 +122,7 @@ function renderOrders() {
 function renderPendingPaymentBanner(order) {
   const payment = order.payment;
   const hasProof = !!payment.proof_url;
-  const proofFullUrl = hasProof ? `${API_BASE_URL.replace('/api', '')}${payment.proof_url}` : '';
+  const proofFullUrl = hasProof ? resolveAssetUrl(payment.proof_url) : '';
   const stallNames = (order.splits || []).map(s => s.stall_name).join(', ');
   const expiresAt = new Date(payment.created_at || order.created_at).getTime() + PAYMENT_TTL_MS;
 
@@ -225,7 +225,7 @@ function renderSplitCard(split) {
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center flex-shrink-0">
             ${split.stall_photo
-              ? `<img src="${API_BASE_URL.replace('/api','')}${split.stall_photo}" alt="Foto ${split.stall_name || 'Warung'}" width="40" height="40" loading="lazy" class="w-full h-full rounded-xl object-cover"/>`
+              ? `<img src="${resolveAssetUrl(split.stall_photo)}" alt="Foto ${split.stall_name || 'Warung'}" width="40" height="40" loading="lazy" class="w-full h-full rounded-xl object-cover"/>`
               : '<span class="material-symbols-outlined text-primary" aria-hidden="true">storefront</span>'}
           </div>
           <div class="min-w-0">
@@ -391,7 +391,7 @@ function openPaymentModal(orderId) {
   const existingBox = document.getElementById('pay-modal-existing-proof');
   const existingImg = document.getElementById('pay-modal-existing-img');
   if (order.payment.proof_url) {
-    existingImg.src = `${API_BASE_URL.replace('/api', '')}${order.payment.proof_url}`;
+    existingImg.src = resolveAssetUrl(order.payment.proof_url);
     existingBox.classList.remove('hidden');
   } else {
     existingImg.src = '';
@@ -472,7 +472,7 @@ function joinActiveOrderRooms() {
 
 function setupSocket() {
   try {
-    socket = io(API_BASE_URL.replace('/api', ''), {
+    socket = io({
       auth: { token: getToken() }
     });
     if (typeof registerActiveSocket === 'function') registerActiveSocket(socket);

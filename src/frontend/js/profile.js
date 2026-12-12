@@ -43,7 +43,7 @@ async function loadProfile() {
     }
 
     if (user.avatar_url) {
-      avatar.src = user.avatar_url.startsWith('http') ? user.avatar_url : `${API_BASE_URL.replace('/api','')}${user.avatar_url}`;
+      avatar.src = resolveAssetUrl(user.avatar_url);
       avatar.classList.remove('hidden');
       initial.classList.add('hidden');
     } else {
