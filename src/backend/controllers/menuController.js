@@ -1,6 +1,6 @@
 const db = require('../config/database');
 const apiResponse = require('../utils/apiResponse');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 
 const getMenuByStall = async (req, res, next) => {
   try {

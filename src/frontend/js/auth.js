@@ -1,4 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Show session expiry / password-change / idle logout notice if redirected from another page
+  try {
+    const logoutReason = sessionStorage.getItem('kantinku_logout_reason');
+    if (logoutReason) {
+      sessionStorage.removeItem('kantinku_logout_reason');
+      showToast(logoutReason, 'warning', 5000);
+    }
+  } catch (_) {}
+
   // If already logged in, redirect
   if (isLoggedIn()) {
     const user = getUser();

@@ -1,6 +1,7 @@
 const socketIo = require('socket.io');
 const jwt = require('jsonwebtoken');
 const db = require('./database');
+const { isTokenRevoked } = require('../utils/tokenRevocation');
 
 let io;
 
@@ -13,14 +14,17 @@ module.exports = {
       }
     });
 
-    // Middleware to authenticate socket connection
-    io.use((socket, next) => {
+    // Middleware to authenticate socket connection & reject revoked/expired JWTs (CWE-613)
+    io.use(async (socket, next) => {
       const token = socket.handshake.auth.token;
       if (!token) {
         return next(new Error('Authentication error: No token provided'));
       }
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (decoded.jti && await isTokenRevoked(decoded.jti)) {
+          return next(new Error('Authentication error: Token revoked'));
+        }
         socket.user = decoded;
         next();
       } catch (err) {

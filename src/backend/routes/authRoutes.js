@@ -3,10 +3,11 @@ const router = express.Router();
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');
 const authenticate = require('../middleware/authenticate');
+const { authIpLimiter, loginLimiter, registerLimiter } = require('../middleware/rateLimiter');
 const { uploadAvatar } = require('../middleware/upload');
 const authController = require('../controllers/authController');
 
-router.post('/register', [
+router.post('/register', registerLimiter, [
   body('username').notEmpty().matches(/^\S+$/).withMessage('Username cannot contain spaces'),
   body('full_name').notEmpty(),
   body('email').isEmail(),
@@ -14,13 +15,13 @@ router.post('/register', [
   validate
 ], authController.register);
 
-router.post('/login', [
+router.post('/login', authIpLimiter, loginLimiter, [
   body('username').notEmpty(),
   body('password').notEmpty(),
   validate
 ], authController.login);
 
-router.post('/logout', authController.logout);
+router.post('/logout', authenticate, authController.logout);
 
 router.get('/me', authenticate, authController.getMe);
 

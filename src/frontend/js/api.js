@@ -2,6 +2,42 @@
 // KantinKu - Core API Layer & Utilities
 // ============================================================
 
+// ── Session Lifecycle Constants & Socket Registry ─────────
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes (OWASP / CWE-613)
+const LAST_ACTIVITY_KEY = 'kantinku_last_activity';
+const LOGOUT_REASON_KEY = 'kantinku_logout_reason';
+const activeSockets = new Set();
+let isLoggingOut = false;
+let lastActivityWriteAt = 0;
+
+function touchSessionActivity(force = false) {
+  if (!getToken()) return;
+  const now = Date.now();
+  if (!force && now - lastActivityWriteAt < 15000) return;
+  lastActivityWriteAt = now;
+  localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+}
+
+function registerActiveSocket(sock) {
+  if (!sock) return;
+  activeSockets.add(sock);
+  sock.on('connect_error', (err) => {
+    const msg = String(err?.message || '').toLowerCase();
+    if (msg.includes('authentication error') && getToken()) {
+      logout('Sesi login Anda telah berakhir atau dicabut. Silakan login kembali.', { skipServerCall: true });
+    }
+  });
+}
+
+function disconnectAllSockets() {
+  activeSockets.forEach(sock => {
+    try {
+      sock.disconnect();
+    } catch (_) {}
+  });
+  activeSockets.clear();
+}
+
 // ── Fetch Wrapper ──────────────────────────────────────────
 async function fetchApi(endpoint, options = {}) {
   const token = localStorage.getItem('kantinku_token');
@@ -29,12 +65,19 @@ async function fetchApi(endpoint, options = {}) {
 
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+
+    const isPublicAuthEndpoint = endpoint === '/auth/login' || endpoint === '/auth/register';
+    if (response.status === 401 && !isPublicAuthEndpoint && token) {
+      logout('Sesi login Anda telah berakhir atau tidak valid. Silakan login kembali.', { skipServerCall: true });
+      throw new Error(data.message || 'Sesi login telah berakhir');
+    }
 
     if (!response.ok) {
       throw new Error(data.message || 'API Request Failed');
     }
 
+    if (token) touchSessionActivity();
     return data;
   } catch (error) {
     console.error('API Error:', error);
@@ -59,6 +102,8 @@ function isLoggedIn() {
 function saveAuth(token, user) {
   localStorage.setItem('kantinku_token', token);
   localStorage.setItem('kantinku_user', JSON.stringify(user));
+  localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+  lastActivityWriteAt = Date.now();
 }
 
 function getBasePath() {
@@ -70,11 +115,100 @@ function getBasePath() {
   return '/';
 }
 
-function logout() {
+async function logout(reason = '', options = {}) {
+  if (isLoggingOut) return;
+  isLoggingOut = true;
+
+  const reasonMsg = typeof reason === 'string' ? reason.trim() : '';
+  const token = getToken();
+
+  // Disconnect any active Socket.IO clients immediately
+  disconnectAllSockets();
+
+  // Clear local session state first so cross-tab listeners fire right away
   localStorage.removeItem('kantinku_token');
   localStorage.removeItem('kantinku_user');
   localStorage.removeItem('kantinku_cart');
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
+
+  if (reasonMsg) {
+    try {
+      sessionStorage.setItem(LOGOUT_REASON_KEY, reasonMsg);
+    } catch (_) {}
+  }
+
+  // Revoke JWT server-side (best-effort with bounded timeout before navigation)
+  if (token && !options.skipServerCall) {
+    try {
+      await Promise.race([
+        fetch(`${API_BASE_URL}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          keepalive: true
+        }).catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, 400))
+      ]);
+    } catch (_) {}
+  }
+
+  const onLoginPage = (window.location.pathname || '').endsWith('login.html');
+  if (onLoginPage) {
+    isLoggingOut = false;
+    if (reasonMsg) {
+      try { sessionStorage.removeItem(LOGOUT_REASON_KEY); } catch (_) {}
+      showToast(reasonMsg, 'warning', 5000);
+    }
+    return;
+  }
+
   window.location.href = getBasePath() + 'login.html';
+}
+
+function initSessionIdleMonitor() {
+  // Sync logout across browser tabs when another tab clears kantinku_token
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'kantinku_token' && !e.newValue && !isLoggingOut) {
+      disconnectAllSockets();
+      const onLoginPage = (window.location.pathname || '').endsWith('login.html');
+      if (!onLoginPage) {
+        try {
+          sessionStorage.setItem(LOGOUT_REASON_KEY, 'Anda telah keluar dari sesi pada tab lain.');
+        } catch (_) {}
+        window.location.href = getBasePath() + 'login.html';
+      }
+    }
+  });
+
+  if (!isLoggedIn()) return;
+
+  const checkIdle = () => {
+    if (!isLoggedIn() || isLoggingOut) return;
+    const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+    if (!raw) {
+      touchSessionActivity(true);
+      return;
+    }
+    const elapsed = Date.now() - Number(raw);
+    if (elapsed > IDLE_TIMEOUT_MS) {
+      logout('Sesi Anda berakhir otomatis karena tidak ada aktivitas selama 30 menit.');
+    }
+  };
+
+  // Immediately enforce idle timeout on page load / tab reopen
+  checkIdle();
+  if (isLoggingOut) return;
+  touchSessionActivity(true);
+
+  const onImmediateActivity = () => touchSessionActivity(false);
+  ['click', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(evt => {
+    window.addEventListener(evt, onImmediateActivity, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkIdle();
+  });
+
+  setInterval(checkIdle, 30 * 1000);
 }
 
 function requireAuth(allowedRoles = []) {
@@ -407,6 +541,10 @@ async function initBuyerOrdersNav() {
     const res = await fetch(`${API_BASE_URL}/orders`, {
       headers: { Authorization: `Bearer ${token}` }
     });
+    if (res.status === 401) {
+      logout('Sesi login Anda telah berakhir atau tidak valid. Silakan login kembali.', { skipServerCall: true });
+      return;
+    }
     if (!res.ok) return;
     const json = await res.json();
     const orders = json.data || [];
@@ -421,5 +559,6 @@ async function initBuyerOrdersNav() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initSessionIdleMonitor();
   initBuyerOrdersNav();
 });

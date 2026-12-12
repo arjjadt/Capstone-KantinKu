@@ -2,7 +2,7 @@ const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 async function ensureColumn(connection, dbName, tableName, columnName, columnDef) {
@@ -85,6 +85,7 @@ async function runMigration() {
     await ensureColumn(connection, dbName, 'PAYMENTS', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at');
     await ensureIndex(connection, dbName, 'PAYMENTS', 'uq_payments_order', 'ALTER TABLE PAYMENTS ADD CONSTRAINT uq_payments_order UNIQUE (order_id)');
     await ensureIndex(connection, dbName, 'PAYMENTS', 'idx_payments_status', 'CREATE INDEX idx_payments_status ON PAYMENTS(status)');
+    await ensureIndex(connection, dbName, 'REVOKED_TOKENS', 'idx_revoked_tokens_expires', 'CREATE INDEX idx_revoked_tokens_expires ON REVOKED_TOKENS(expires_at)');
     await ensureForeignKey(
       connection,
       dbName,

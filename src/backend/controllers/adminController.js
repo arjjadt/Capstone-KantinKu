@@ -1,7 +1,7 @@
 const db = require('../config/database');
 const apiResponse = require('../utils/apiResponse');
 const bcrypt = require('bcryptjs');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const socketConfig = require('../config/socket');
 const { expireUnpaidOrders } = require('../utils/expireReadyOrders');
 
@@ -183,7 +183,6 @@ const reviewUmkmApp = async (req, res, next) => {
     );
 
     if (newStatus === 'approved') {
-      const { v4: uuidv4 } = require('uuid');
       await connection.query(
         'INSERT INTO UMKM_LOCATIONS (id, name, description, city_region, full_address, status, approved_by, approved_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
         [uuidv4(), app.proposed_name, app.description, app.city_region, app.full_address, 'approved', req.user.id]
@@ -247,8 +246,6 @@ const reviewStallApp = async (req, res, next) => {
     );
 
     if (newStatus === 'approved') {
-      const { v4: uuidv4 } = require('uuid');
-
       // Upgrade user role to seller
       await connection.query('UPDATE USERS SET role = "seller" WHERE id = ? AND role = "buyer"', [app.user_id]);
       await connection.query('INSERT IGNORE INTO SELLERS (user_id) VALUES (?)', [app.user_id]);

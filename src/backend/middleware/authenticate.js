@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const { isTokenRevoked } = require('../utils/tokenRevocation');
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -11,9 +12,17 @@ const authenticate = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { id, username, role, ... }
+
+    if (decoded.jti && await isTokenRevoked(decoded.jti)) {
+      return res.status(401).json({ success: false, message: 'Token has been revoked. Please log in again.' });
+    }
+
+    req.user = decoded; // { id, username, role, stallId, jti, iat, exp }
     next();
   } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ success: false, message: 'Session expired. Please log in again.' });
+    }
     return res.status(401).json({ success: false, message: 'Invalid token.' });
   }
 };

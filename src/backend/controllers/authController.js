@@ -1,8 +1,9 @@
 const db = require('../config/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const apiResponse = require('../utils/apiResponse');
+const { revokeToken } = require('../utils/tokenRevocation');
 
 const register = async (req, res, next) => {
   try {
@@ -65,10 +66,15 @@ const login = async (req, res, next) => {
       stallId: stallId
     };
 
-    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const expiresIn = process.env.JWT_EXPIRES_IN || '2h';
+    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, {
+      expiresIn,
+      jwtid: uuidv4()
+    });
 
     apiResponse.success(res, 'Login successful', {
       token,
+      expiresIn,
       user: {
         id: user.id,
         username: user.username,
@@ -82,9 +88,15 @@ const login = async (req, res, next) => {
   }
 };
 
-const logout = (req, res) => {
-  // Client-side will delete the token
-  apiResponse.success(res, 'Logout successful');
+const logout = async (req, res, next) => {
+  try {
+    if (req.user?.jti) {
+      await revokeToken(req.user.jti, req.user.id, req.user.exp);
+    }
+    apiResponse.success(res, 'Logout successful');
+  } catch (error) {
+    next(error);
+  }
 };
 
 const getMe = async (req, res, next) => {
@@ -149,7 +161,12 @@ const updatePassword = async (req, res, next) => {
     const new_password_hash = await bcrypt.hash(new_password, 10);
     await db.query('UPDATE USERS SET password_hash = ? WHERE id = ?', [new_password_hash, req.user.id]);
 
-    apiResponse.success(res, 'Password updated successfully');
+    // Revoke current JWT immediately so user re-authenticates with the new password (OWASP / CWE-613)
+    if (req.user?.jti) {
+      await revokeToken(req.user.jti, req.user.id, req.user.exp);
+    }
+
+    apiResponse.success(res, 'Password updated successfully. Please log in again.');
   } catch (error) {
     next(error);
   }
