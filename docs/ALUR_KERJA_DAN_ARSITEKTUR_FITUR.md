@@ -53,7 +53,7 @@ graph TD
 
 ### B. Penjelasan Langkah-demi-Langkah
 1. **Input Pengguna:** Pengguna memasukkan data pada `login.html` atau `register.html`. `auth.js` memvalidasi input dasar (username tanpa spasi, email valid, password minimal 6 karakter).
-2. **Pemrosesan Backend:** `authController.js` melakukan hashing kata sandi dengan `bcrypt.hash(password, 10)` saat registrasi (`role = 'buyer'`). Saat login, password diverifikasi via `bcrypt.compare()` lalu diterbitkan JWT berdurasi 7 hari (menyertakan `stallId` bila role adalah `seller`).
+2. **Pemrosesan Backend:** `authController.js` melakukan hashing kata sandi dengan `bcrypt.hash(password, 10)` saat registrasi (`role = 'buyer'`). Saat login (dilindungi `loginLimiter` CWE-307), password diverifikasi via `bcrypt.compare()` lalu diterbitkan JWT berdurasi `JWT_EXPIRES_IN` (default `2h`) lengkap dengan `jti` unik (`crypto.randomUUID()`) dan `stallId` bila role adalah `seller`. Logout dan ganti password langsung mencabut `jti` ke tabel `REVOKED_TOKENS` (CWE-613).
 3. **Deteksi Upgrade Role (`buyer` → `seller`):** Saat pengguna membuka `profile.html`, `profile.js` memanggil `GET /api/auth/me` untuk membaca role terbaru di database. Jika Admin baru saja menyetujui pengajuan warungnya, sistem menampilkan banner ajakan **Login Ulang** agar JWT diperbarui dengan `role: 'seller'` dan `stallId`.
 
 ---

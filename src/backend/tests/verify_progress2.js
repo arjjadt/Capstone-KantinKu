@@ -380,6 +380,58 @@ function summarizeHttpMetrics() {
       'splits=' + (buyerOrdIntact.data.data?.splits?.length || 0)
     );
 
+    // ── Security Hardening (OWASP A05, CWE-613, CWE-307) ──
+    // 1. HTTP Security Headers (helmet)
+    const healthRes = await fetch(`${BASE}/health`);
+    const hNosniff = healthRes.headers.get('x-content-type-options') === 'nosniff';
+    const hCsp = (healthRes.headers.get('content-security-policy') || '').includes("default-src 'self'");
+    const hNoPoweredBy = healthRes.headers.get('x-powered-by') === null;
+    log(
+      'HTTP security headers aktif (helmet: CSP, nosniff, no X-Powered-By)',
+      healthRes.status === 200 && hNosniff && hCsp && hNoPoweredBy,
+      `nosniff=${hNosniff} csp=${hCsp} noXPoweredBy=${hNoPoweredBy}`
+    );
+
+    // 2. Server-side logout revokes JWT (REST + Socket.IO)
+    const logoutRes = await api('POST', '/auth/logout', attackerTok);
+    log('POST /auth/logout mencabut token di server', logoutRes.status === 200, 'status=' + logoutRes.status);
+    const afterLogoutMe = await api('GET', '/auth/me', attackerTok);
+    log('token pasca-logout ditolak REST 401 (CWE-613)', afterLogoutMe.status === 401, 'status=' + afterLogoutMe.status);
+    const revokedSocket = io(SOCKET_URL, { auth: { token: attackerTok }, transports: ['websocket'] });
+    sockets.push(revokedSocket);
+    const revokedSocketResult = await new Promise(resolve => {
+      revokedSocket.on('connect', () => resolve('connected!'));
+      revokedSocket.on('connect_error', (err) => resolve('rejected:' + (err?.message || '')));
+      setTimeout(() => resolve('timeout'), 4000);
+    });
+    log('token pasca-logout ditolak Socket.IO (CWE-613)', revokedSocketResult.startsWith('rejected'), 'hasil=' + revokedSocketResult);
+
+    // 3. Ganti password mencabut token aktif (OWASP / CWE-613)
+    const pwLogin = await api('POST', '/auth/login', null, { username: uname, password: 'password123' });
+    const pwTok = pwLogin.data.data?.token;
+    const pwChangeRes = await api('PATCH', '/auth/me/password', pwTok, { old_password: 'password123', new_password: 'newpassword123' });
+    const afterPwMe = await api('GET', '/auth/me', pwTok);
+    log(
+      'PATCH /auth/me/password mencabut token lama (401)',
+      pwChangeRes.status === 200 && afterPwMe.status === 401,
+      `change=${pwChangeRes.status} reuse=${afterPwMe.status}`
+    );
+
+    // 4. Rate limiter login (CWE-307): 5x gagal -> ke-6 ditolak 429 Too Many Requests
+    const rlUser = 'rl_qa_' + Date.now();
+    const rlMax = Number(process.env.AUTH_RATE_LIMIT_MAX) || 5;
+    let rlStatuses = [];
+    for (let i = 0; i < rlMax + 1; i++) {
+      const attempt = await api('POST', '/auth/login', null, { username: rlUser, password: 'wrongpassword' });
+      rlStatuses.push(attempt.status);
+    }
+    const lastRlStatus = rlStatuses[rlStatuses.length - 1];
+    log(
+      `rate limiter login blokir brute-force (429 pada percobaan ke-${rlMax + 1}, CWE-307)`,
+      lastRlStatus === 429 && rlStatuses.slice(0, rlMax).every(s => s === 401),
+      'statuses=' + rlStatuses.join(',')
+    );
+
     await new Promise(resolve => setTimeout(resolve, 250));
   } finally {
     // 1. Tutup seluruh koneksi Socket.IO

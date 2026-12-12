@@ -15,7 +15,10 @@ KantinKu memudahkan mahasiswa dan sivitas kampus memesan makanan secara daring (
   - Sweeper otomatis 60 detik membatalkan pesanan belum unggah bukti > 30 menit (`expireUnpaidOrders`) dan pesanan `ready` tak terambil > 30 menit (`expireReadyOrders`).
 - **Riwayat Transaksi Permanen (Behavior Analysis & Audit Trail):** Baik pembeli maupun penjual tidak dapat menghapus riwayat pesanan (endpoint hapus riwayat dicabut / `404`), sehingga data transaksi tetap utuh untuk analisis perilaku pengguna dan audit.
 - **Guest Catalog & Navigasi Langsung "Pesanan Saya":** Pengunjung dapat menjelajahi UMKM, warung, menu, dan ulasan tanpa login. Saat login sebagai pembeli, tombol **"Pesanan Saya"** beserta *badge* pesanan aktif tampil langsung di navbar atas (Desktop & Tablet) dan *bottom navigation bar* (Mobile).
-- **Real-Time Socket.IO + Keamanan Berlapis:** Notifikasi instan lintas peran (`admin_room`, `stall_${stallId}`, `order_${splitId}`) dengan autentikasi JWT *handshake*, validasi kepemilikan `join_order_room`, dan RBAC ketat (`buyer`, `seller`, `admin`).
+- **Keamanan OWASP Top 10 / CWE & Bebas CVE:**
+  - **Session Lifecycle & Revocation (CWE-613):** JWT *absolute timeout* terkonfigurasi (`JWT_EXPIRES_IN=2h`) + `jti` unik, pencabutan token sisi server di tabel `REVOKED_TOKENS` saat logout & ganti password (ditegakkan pada REST API & Socket.IO), *idle timeout* frontend 30 menit tersinkronisasi antar-tab, serta global `401` handler.
+  - **Brute-Force & HTTP Security Headers (CWE-307 / OWASP A05):** `express-rate-limit` pada rute autentikasi, `helmet` (CSP, `nosniff`, `X-Frame-Options`, tanpa `X-Powered-By`), validasi startup `JWT_SECRET`, serta dependensi npm **0 CVE** (`npm audit` = 0 vulnerabilities).
+- **Real-Time Socket.IO + RBAC:** Notifikasi instan lintas peran (`admin_room`, `stall_${stallId}`, `order_${splitId}`) dengan autentikasi JWT *handshake*, validasi kepemilikan `join_order_room`, dan RBAC ketat (`buyer`, `seller`, `admin`).
 - **Alur Kemitraan & Upgrade Role:** Pengajuan UMKM baru memisahkan daftar minimal 5 calon penjual di kolom internal `prospective_sellers`, dan akun `buyer` yang disetujui menjadi `seller` otomatis mendapat notifikasi login ulang di `profile.html`.
 - **Antarmuka Responsif & Terpoles:** Konsisten untuk Mobile (360–412px), Tablet (768px), dan Desktop menggunakan Tailwind CSS, tipografi **Plus Jakarta Sans**, dan `src/frontend/css/polish.css`.
 
@@ -82,6 +85,9 @@ DB_NAME=kantinku
 DB_PORT=3306
 
 JWT_SECRET=super_secret_kantinku_jwt_key
+JWT_EXPIRES_IN=2h
+AUTH_RATE_LIMIT_WINDOW_MS=900000
+AUTH_RATE_LIMIT_MAX=5
 ```
 
 ### 3. Instalasi Dependensi, Migrasi & Seeding
@@ -90,7 +96,7 @@ Jalankan perintah berikut dari direktori `src/backend/`:
 # 1. Instal dependensi backend
 npm install
 
-# 2. Buat database, jalankan skema 12 tabel & upgrade kolom secara idempoten
+# 2. Buat database, jalankan skema 13 tabel & upgrade kolom secara idempoten
 node database/migrate.js
 
 # 3. Isi data demo (akun demo, Bakrie Kantin, Warung Babeh, 5 menu & contoh order)
@@ -131,7 +137,7 @@ Seluruh akun demo menggunakan password yang sama: **`password123`**
 
 ## Pengujian Integrasi End-to-End Nyata (`npm run test:e2e`)
 
-Skrip uji integrasi resmi ([`src/backend/tests/verify_progress2.js`](src/backend/tests/verify_progress2.js)) menguji langsung server Express, MariaDB, dan Socket.IO hidup (mencakup 42 skenario: Auth/JWT, RBAC, CRUD katalog, Multi-Stall Split-Order, QRIS Admin & isolasi dapur, Socket.IO real-time & room ownership, penolakan `404` pada endpoint hapus riwayat yang dicabut, serta pengukuran **HTTP Response Time Metrics** nyata).
+Skrip uji integrasi resmi ([`src/backend/tests/verify_progress2.js`](src/backend/tests/verify_progress2.js)) menguji langsung server Express, MariaDB, dan Socket.IO hidup (mencakup 48 skenario: Auth/JWT, RBAC, CRUD katalog, Multi-Stall Split-Order, QRIS Admin & isolasi dapur, Socket.IO real-time & room ownership, penolakan `404` pada endpoint hapus riwayat yang dicabut, HTTP security headers `helmet`, pencabutan token saat logout/ganti password, rate limiter `429`, serta pengukuran **HTTP Response Time Metrics** nyata).
 
 Pastikan server (`npm start`) dan MariaDB aktif, lalu jalankan di terminal terpisah:
 ```bash
@@ -149,7 +155,7 @@ Skrip secara otomatis membersihkan seluruh data QA sementara (akun, warung QA, p
 | [2.1.1 Arsitektur Backend & Frontend](docs/2.1.1_Arsitektur_Backend_Frontend.md) | Arsitektur 3 lapis, struktur modul `src/frontend/` & `src/backend/` |
 | [2.1.2 Integrasi Sistem & Spesifikasi API](docs/2.1.2_Perancangan_Integrasi_Sistem.md) | Kontrak lengkap endpoint REST API & event Socket.IO aktual |
 | [2.1.3 Autentikasi & RBAC](docs/2.1.3_Autentikasi_dan_Role_Access.md) | Alur JWT, matriks RBAC, upgrade role `buyer` → `seller` & room guard |
-| [2.2 Perancangan Database](docs/2.2_Perancangan_Database.md) | ERD & kamus data aktual 12 tabel (`schema.sql`, `migrate.js`, `seed.js`) |
+| [2.2 Perancangan Database](docs/2.2_Perancangan_Database.md) | ERD & kamus data aktual 13 tabel (`schema.sql`, `migrate.js`, `seed.js`) |
 | [2.3 Perancangan UI/UX](docs/2.3_Perancangan_UI_UX.md) | Design tokens, tipografi Plus Jakarta Sans, `polish.css` & daftar halaman |
 | [Alur Kerja & Arsitektur Fitur](docs/ALUR_KERJA_DAN_ARSITEKTUR_FITUR.md) | Diagram Mermaid 3 lapis termasuk alur QRIS Admin & auto-expire 30 menit |
 | [3.1.1 API Autentikasi & JWT](docs/3.1.1_API_Autentikasi_dan_JWT.md) | Laporan implementasi & hasil uji E2E autentikasi |
